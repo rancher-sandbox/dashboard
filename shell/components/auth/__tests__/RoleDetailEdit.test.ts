@@ -178,4 +178,101 @@ describe('component: RoleDetailEdit', () => {
       expect(optionValues(wrapper)).not.toContainEqual({ resourceName, apiGroupValue });
     });
   });
+
+  it('should show the add resource button label without HTML-escaping it', () => {
+    const t = (key: string, args?: unknown, raw?: boolean) => (raw ? 'R&D' : 'R&amp;D');
+    const wrapper = mount(RoleDetailEdit, {
+      props: {
+        value: {
+          type:     MANAGEMENT.GLOBAL_ROLE,
+          rules:    [],
+          subtype:  SUBTYPE_MAPPING.GLOBAL.id,
+          metadata: { name: 'global-role' },
+        },
+      },
+
+      global: {
+        mocks: {
+          t,
+          $fetchState: { pending: false },
+          $route:      { name: 'anything' },
+          $store:      {
+            dispatch: jest.fn(),
+            getters:  {
+              currentStore:           () => 'store',
+              'i18n/t':               jest.fn(),
+              'store/schemaFor':      jest.fn(),
+              'store/customisation/': jest.fn()
+            }
+          }
+        },
+
+        stubs: {
+          CruResource:       { template: '<div><slot></slot></div>' },
+          Tab:               { template: '<div><slot></slot></div>' },
+          Tabbed:            { template: '<div><slot></slot></div>' },
+          NameNsDescription: true,
+        },
+      },
+    });
+
+    expect(wrapper.find('[data-testid="array-list-button"]').text()).toStrictEqual('R&D');
+  });
+
+  it("should show the inherit-from tab's labels without HTML-escaping them", () => {
+    const t = (key: string, args?: unknown, raw?: boolean) => (raw ? 'R&D' : 'R&amp;D');
+    const wrapper = mount(RoleDetailEdit, {
+      props: {
+        value: {
+          type:              MANAGEMENT.ROLE_TEMPLATE,
+          rules:             [],
+          roleTemplateNames: [],
+          subtype:           SUBTYPE_MAPPING.CLUSTER.id,
+          metadata:          { name: 'cluster-role' },
+        },
+      },
+
+      global: {
+        mocks: {
+          t,
+          $fetchState: { pending: false },
+          $route:      { name: 'anything' },
+          $store:      {
+            dispatch: jest.fn(),
+            getters:  {
+              currentStore:           () => 'store',
+              'i18n/t':               jest.fn(),
+              'store/schemaFor':      jest.fn(),
+              'store/customisation/': jest.fn()
+            }
+          }
+        },
+
+        stubs: {
+          CruResource:       { template: '<div><slot></slot></div>' },
+          Tab:               { props: ['name', 'label'], template: '<div :data-tab="name"><h3>{{ label }}</h3><slot></slot></div>' },
+          Tabbed:            { template: '<div><slot></slot></div>' },
+          NameNsDescription: true,
+        },
+      },
+    });
+    const tab = wrapper.find('[data-tab="inherit-from"]');
+
+    expect(tab.find('h3').text()).toStrictEqual('R&D');
+    expect(tab.find('[data-testid="array-list-button"]').text()).toStrictEqual('R&D');
+  });
+
+  it('should give the verb columns translated headers', () => {
+    const headers = (RoleDetailEdit as any).computed.ruleHeaders.call({ verbKey: jest.fn() });
+
+    expect(headers.slice(0, 7).map((header: any) => header.labelKey)).toStrictEqual([
+      'tableHeaders.rbac.create',
+      'tableHeaders.rbac.delete',
+      'tableHeaders.rbac.get',
+      'tableHeaders.rbac.list',
+      'tableHeaders.rbac.patch',
+      'tableHeaders.rbac.update',
+      'tableHeaders.rbac.watch',
+    ]);
+  });
 });
