@@ -1,4 +1,4 @@
-import Node from '@shell/models/cluster/node';
+import Node, { listNodeRoles } from '@shell/models/cluster/node';
 import { METRIC, POD } from '@shell/config/types';
 import { PaginationArgs, PaginationParamFilter } from '@shell/types/store/pagination.types';
 
@@ -521,5 +521,32 @@ describe('class Node', () => {
         expect(commit).toHaveBeenCalledTimes(0);
       });
     });
+  });
+});
+
+describe('fx: listNodeRoles', () => {
+  const t = (key: string) => `%${ key }%`;
+  const controlPlane = '%model.machine.role.controlPlane%';
+  const worker = '%model.machine.role.worker%';
+  const etcd = '%model.machine.role.etcd%';
+
+  it.each([
+    [[true, false, false], controlPlane],
+    [[false, true, false], worker],
+    [[false, false, true], etcd],
+    [[true, false, true], `${ controlPlane }, ${ etcd }`],
+    [[false, true, true], `${ worker }, ${ etcd }`],
+    [[false, false, false], '%generic.all%'],
+    [[true, true, true], '%generic.all%'],
+  ])('given roles %p, should return %p', ([isControlPlane, isWorker, isEtcd], expected) => {
+    expect(listNodeRoles(isControlPlane, isWorker, isEtcd, t)).toStrictEqual(expected);
+  });
+
+  it.each([
+    [[true, false, true, 'Tous'], 'Control Plane, Etcd'],
+    [[true, true, true, 'Tous'], 'Tous'],
+    [[true, false, true], 'Control Plane, Etcd'],
+  ])('should accept the old signature %j and return English role names', (args, expected) => {
+    expect((listNodeRoles as any)(...args)).toStrictEqual(expected);
   });
 });

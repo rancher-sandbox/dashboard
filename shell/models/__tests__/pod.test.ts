@@ -183,7 +183,7 @@ describe('class Pod', () => {
 
     const createPodOnNode = (): any => createPod({ spec: { nodeName }, status: { podIP: '10.42.0.1' } });
 
-    const nodeRow = (pod: any) => pod.details.find((detail: any) => detail.label === 'Node');
+    const nodeRow = (pod: any) => pod.details.find((detail: any) => detail.label === 'workload.detailTop.node');
 
     it('should keep the LinkName formatter for views of the details that do not use the popover', () => {
       const row = nodeRow(createPodOnNode());
@@ -231,7 +231,31 @@ describe('class Pod', () => {
     });
   });
 
+  describe('menu items', () => {
+    const createRunningPod = () => createPod({ links: { view: 'view-link' }, status: { phase: 'Running' } });
+
+    it('should translate the shell menu item', () => {
+      expect(createRunningPod().openShellMenuItem.label).toStrictEqual('action.openShell');
+    });
+
+    it('should translate the logs menu item', () => {
+      expect(createRunningPod().openLogsMenuItem.label).toStrictEqual('action.openLogs');
+    });
+  });
+
   describe('details', () => {
+    it('should translate the labels', () => {
+      const pod = createPod({ spec: { nodeName: 'node-1' }, status: { podIP: '10.42.0.1' } });
+
+      jest.spyOn(pod, 'workloadRef', 'get').mockReturnValue(workloadRef);
+
+      expect(pod.details.map((detail: any) => detail.label)).toStrictEqual([
+        'workload.detailTop.podIP',
+        'ReplicaSet',
+        'workload.detailTop.node',
+      ]);
+    });
+
     it('should label the workload row with the type of the workload', () => {
       const pod = createPod({ spec: {}, status: { podIP: '10.42.0.1' } });
 
