@@ -282,4 +282,20 @@ describe('select.vue', () => {
       expect(wrapper.vm.isOpen).toBe(false);
     });
   });
+
+  describe('translating the vue-select spinner', () => {
+    const spinnerText = (exists: boolean) => {
+      const store = { getters: { 'i18n/t': (key: string) => `%${ key }%`, 'i18n/exists': () => exists } };
+
+      return mount(Select, { global: { mocks: { $store: store }, provide: { store } } }).find('.vs__spinner').text();
+    };
+
+    it('should translate the spinner text', () => {
+      expect(spinnerText(true)).toBe('%labeledSelect.loading%');
+    });
+
+    it('should keep the English spinner text when the running Rancher lacks the keys', () => {
+      expect(spinnerText(false)).toBe('Loading...');
+    });
+  });
 });

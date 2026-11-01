@@ -380,6 +380,14 @@ export default {
           {{ getOptionLabel(option.label) }}
         </div>
       </template>
+      <template #spinner="spinner">
+        <div
+          v-show="spinner.loading"
+          class="vs__spinner"
+        >
+          {{ vueSelectLoadingText }}
+        </div>
+      </template>
       <!-- Pass down templates provided by the caller -->
       <template
         v-for="(_, slot) of $slots"

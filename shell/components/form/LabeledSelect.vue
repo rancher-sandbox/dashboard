@@ -780,6 +780,14 @@ export default {
           </div>
         </div>
       </template>
+      <template #spinner="spinner">
+        <div
+          v-show="spinner.loading"
+          class="vs__spinner"
+        >
+          {{ vueSelectLoadingText }}
+        </div>
+      </template>
       <template #no-options="{ search }">
         <div class="no-options-slot">
           <template v-if="showTagPrompts">
