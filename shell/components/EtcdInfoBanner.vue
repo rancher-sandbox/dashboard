@@ -11,20 +11,25 @@ export default {
     const inStore = this.$store.getters['currentProduct'].inStore;
     const monitoringVersion = await fetchMonitoringVersion(this.$store, inStore);
 
-    const leader = await hasLeader(monitoringVersion, this.$store.dispatch, this.currentCluster.id);
-
-    this.hasLeader = leader ? 'Yes' : 'No';
+    this.hasLeader = await hasLeader(monitoringVersion, this.$store.dispatch, this.currentCluster.id);
     this.leaderChanges = await leaderChanges(monitoringVersion, this.$store.dispatch, this.currentCluster.id);
     this.failedProposals = await failedProposals(monitoringVersion, this.$store.dispatch, this.currentCluster.id);
   },
   data() {
     return {
-      hasLeader:       'No',
+      hasLeader:       false,
       leaderChanges:   0,
       failedProposals: 0
     };
   },
-  computed: { ...mapGetters(['currentCluster']) }
+  computed: {
+    ...mapGetters(['currentCluster']),
+
+    // Translated here, not in fetch, so the value follows a change of language
+    hasLeaderText() {
+      return this.hasLeader ? this.t('generic.yes') : this.t('generic.no');
+    },
+  }
 };
 </script>
 
@@ -36,7 +41,7 @@ export default {
     color="info"
   >
     <div class="datum">
-      <label>{{ t('etcdInfoBanner.hasLeader') }}</label> {{ hasLeader }},
+      <label>{{ t('etcdInfoBanner.hasLeader') }}</label> {{ hasLeaderText }},
     </div>
     <div class="datum">
       <label>{{ t('etcdInfoBanner.leaderChanges') }}</label> {{ leaderChanges }},

@@ -455,7 +455,7 @@ export default {
         <a
           href="#"
           @click.prevent
-        >(None)</a>
+        >{{ t('tabs.none') }}</a>
       </div>
       <!-- A tablist may only own tabs, so the add/remove controls go outside the ul -->
       <div
