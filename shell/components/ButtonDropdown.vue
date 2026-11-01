@@ -195,6 +195,14 @@ export default {
     @search:focus="onFocus"
     @update:modelValue="$emit('click-action', $event)"
   >
+    <template #spinner="spinner">
+      <div
+        v-show="spinner.loading"
+        class="vs__spinner"
+      >
+        {{ vueSelectLoadingText }}
+      </div>
+    </template>
     <template #no-options>
       <slot name="no-options" />
     </template>

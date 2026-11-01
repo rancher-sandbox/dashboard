@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { _VIEW, _EDIT, _CREATE } from '@shell/config/query-params';
 import LabeledSelect from '@shell/components/form/LabeledSelect.vue';
-import { defineComponent } from 'vue';
+import { defineComponent, nextTick } from 'vue';
 
 describe('component: LabeledSelect', () => {
   describe('should display correct label', () => {
@@ -1149,6 +1149,75 @@ describe('component: LabeledSelect', () => {
       expect(result).toStrictEqual([
         { label: 'My Secret', value: 'my-secret' }
       ]);
+    });
+  });
+
+  describe('translating the vue-select strings', () => {
+    const t = (key: string, args?: { option: string }) => `%${ key }${ args ? ` ${ args.option }` : '' }%`;
+    const deselectLabel = (option: string) => `%labeledSelect.deselect ${ option }%`;
+    const mountWithStore = ($store: unknown) => mount(LabeledSelect, {
+      props: {
+        value:    ['foo'],
+        options:  ['foo', 'bar'],
+        multiple: true,
+        mode:     _EDIT,
+      },
+      global: { mocks: { $store }, provide: { store: $store } },
+    });
+    const mountSelect = (exists = true) => mountWithStore({ getters: { 'i18n/t': t, 'i18n/exists': () => exists } });
+
+    it.each([
+      ['.vs__dropdown-toggle', 'aria-label', '%labeledSelect.searchOption%'],
+      ['.vs__clear', 'title', '%labeledSelect.clearSelected%'],
+      ['.vs__clear', 'aria-label', '%labeledSelect.clearSelected%'],
+      ['.vs__deselect', 'title', deselectLabel('foo')],
+      ['.vs__deselect', 'aria-label', deselectLabel('foo')],
+    ])('should translate the %s %s', (selector, attribute, expected) => {
+      expect(mountSelect().find(selector).attributes(attribute)).toBe(expected);
+    });
+
+    it('should translate the spinner text', () => {
+      expect(mountSelect().find('.vs__spinner').text()).toBe('%labeledSelect.loading%');
+    });
+
+    it('should keep the English strings when the running Rancher lacks the keys', () => {
+      expect(mountSelect(false).find('.vs__dropdown-toggle').attributes('aria-label')).toBe('Search for option');
+    });
+
+    it('should keep the English spinner text when the running Rancher lacks the keys', () => {
+      expect(mountSelect(false).find('.vs__spinner').text()).toBe('Loading...');
+    });
+
+    it.each([
+      ['no store', undefined],
+      ['no getters', {}],
+      ['i18n/exists without i18n/t', { getters: { 'i18n/exists': () => true } }],
+    ])('should keep the English strings with %s', (_, store) => {
+      expect(mountWithStore(store).find('.vs__dropdown-toggle').attributes('aria-label')).toBe('Search for option');
+    });
+
+    it('should translate a new deselect button once and leave the existing one alone', async() => {
+      const wrapper = mountSelect();
+
+      await wrapper.setProps({ value: ['foo', 'bar'] });
+
+      const labels = wrapper.findAll('.vs__deselect').flatMap((el) => [el.attributes('title'), el.attributes('aria-label')]);
+
+      expect(labels).toStrictEqual([deselectLabel('foo'), deselectLabel('foo'), deselectLabel('bar'), deselectLabel('bar')]);
+    });
+
+    it('should translate the deselect button again after a language switch', async() => {
+      let language = 'fr';
+      const translate = (key: string, args: { option: string }) => `${ language } ${ key } ${ args?.option }`;
+      const wrapper = mountWithStore({ getters: { 'i18n/t': translate, 'i18n/exists': () => true } });
+
+      language = 'de';
+      wrapper.vm.$forceUpdate();
+      await nextTick();
+
+      const button = wrapper.find('.vs__deselect');
+
+      expect([button.attributes('title'), button.attributes('aria-label')]).toStrictEqual(['de labeledSelect.deselect foo', 'de labeledSelect.deselect foo']);
     });
   });
 });
