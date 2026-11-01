@@ -157,7 +157,7 @@ describe('class ReplicaSet', () => {
 
     it('should show the ready replicas in the Ready row of the masthead', () => {
       const replicaSet = createReplicaSet({ spec: { replicas: 3 }, status: { replicas: 3, readyReplicas: 0 } });
-      const readyRow = replicaSet.details.find((item: any) => item.label === 'Ready');
+      const readyRow = replicaSet.details.find((item: any) => item.label === 'component.resource.detail.metadata.identifyingInformation.ready');
 
       expect(readyRow.content).toStrictEqual('0/3');
     });

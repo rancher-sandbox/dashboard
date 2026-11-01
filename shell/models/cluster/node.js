@@ -178,7 +178,7 @@ export default class ClusterNode extends SteveModel {
   get roles() {
     const { isControlPlane, isWorker, isEtcd } = this;
 
-    return listNodeRoles(isControlPlane, isWorker, isEtcd, this.t('generic.all'));
+    return listNodeRoles(isControlPlane, isWorker, isEtcd, this.t);
   }
 
   get version() {
@@ -691,23 +691,36 @@ function calculatePercentage(allocatable, capacity) {
   return formatPercent(percent);
 }
 
-export function listNodeRoles(isControlPlane, isWorker, isEtcd, allString) {
+export function listNodeRoles(isControlPlane, isWorker, isEtcd, t) {
+  // The old signature took an optional translated 'All' string in place of t, and extensions still call it that way.
+  // Keep that call working, and give it the English role names it got before.
+  if (typeof t !== 'function') {
+    const strings = {
+      'model.machine.role.controlPlane': 'Control Plane',
+      'model.machine.role.worker':       'Worker',
+      'model.machine.role.etcd':         'Etcd',
+      'generic.all':                     t,
+    };
+
+    t = (key) => strings[key];
+  }
+
   const res = [];
 
   if (isControlPlane) {
-    res.push('Control Plane');
+    res.push(t('model.machine.role.controlPlane'));
   }
 
   if (isWorker) {
-    res.push('Worker');
+    res.push(t('model.machine.role.worker'));
   }
 
   if (isEtcd) {
-    res.push('Etcd');
+    res.push(t('model.machine.role.etcd'));
   }
 
   if (res.length === 3 || res.length === 0) {
-    return allString;
+    return t('generic.all');
   }
 
   return res.join(', ');
