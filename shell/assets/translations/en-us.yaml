@@ -36,6 +36,7 @@ generic:
   create: Create
   createNew: Create new…
   created: Created
+  custom: Custom
   customize: Customize
   dashboard: Dashboard
   default: Default
@@ -180,6 +181,7 @@ generic:
 
 tabs:
   addItem: Add a new tab item
+  none: (None)
   removeItem: Remove selected tab item
 
 graph:
@@ -5679,6 +5681,8 @@ persistentVolume:
     claim:
       label: Claims
       none: This volume is not bound to a PersistentVolumeClaim.
+  age: "Age:"
+  claim: "Persistent Volume Claim:"
   pluginConfiguration:
     label: Plugin configuration
   plugin:
@@ -6361,6 +6365,9 @@ probe:
   type:
     label: Type
     placeholder: Select a check type
+
+progressBar:
+  ariaLabel: '{count, plural, =1 {# item} other {# items}} {label}'
 
 project:
   membersEditOnly: Only permissions equal to or below those of the current user can be applied
@@ -8327,6 +8334,7 @@ workload:
           placeholder: e.g. bar
       tty: TTY
       workingDir: WorkingDir
+      once: Once
       stdin: Stdin
     containerName: Container Name
     healthCheck:
