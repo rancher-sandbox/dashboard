@@ -172,6 +172,13 @@ export default {
   },
 
   computed: {
+    noTabsLabel() {
+      // An extension bundles this component but uses the host Rancher's translations, which can lack this key
+      const exists = this.$store.getters['i18n/exists'];
+
+      return typeof exists === 'function' && exists('tabs.none') ? this.t('tabs.none', undefined, true) : '(None)';
+    },
+
     // keep the tabs list ordered for dynamic tabs
     sortedTabs() {
       return sortBy(this.tabs, ['weight:desc', 'labelDisplay', 'name']);
@@ -455,7 +462,7 @@ export default {
         <a
           href="#"
           @click.prevent
-        >(None)</a>
+        >{{ noTabsLabel }}</a>
       </div>
       <!-- A tablist may only own tabs, so the add/remove controls go outside the ul -->
       <div

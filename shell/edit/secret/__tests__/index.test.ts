@@ -2,10 +2,11 @@ import { shallowMount, VueWrapper } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import CruSecret from '@shell/edit/secret/index.vue';
 import GenericSecretData from '@shell/edit/secret/generic.vue';
+import LabeledSelect from '@shell/components/form/LabeledSelect';
 import { _CREATE, _EDIT } from '@shell/config/query-params';
 import { SECRET_TYPES as TYPES } from '@shell/config/secret';
 
-const createWrapper = (value: any, mode = _EDIT): VueWrapper<any> => {
+const createWrapper = (value: any, mode = _EDIT, extraMocks = {}, directives = {}): VueWrapper<any> => {
   const store = createStore({ getters: { 'i18n/t': () => (key: string) => key } });
 
   return shallowMount(CruSecret, {
@@ -20,6 +21,7 @@ const createWrapper = (value: any, mode = _EDIT): VueWrapper<any> => {
     },
     global: {
       plugins: [store],
+      directives,
       mocks:   {
         $store: {
           getters: {
@@ -36,6 +38,7 @@ const createWrapper = (value: any, mode = _EDIT): VueWrapper<any> => {
         $route:      { name: 'test-route', query: {} },
         $router:     { applyQuery: jest.fn() },
         $fetchState: { pending: false },
+        ...extraMocks,
       },
       stubs: {
         CruResource: {
@@ -78,6 +81,15 @@ describe('component: CruSecret', () => {
     expect(wrapper.find('[data-testid="secret-helm-release-banner"]').exists()).toBe(false);
     expect(wrapper.findComponent(GenericSecretData).exists()).toBe(true);
     expect(wrapper.findComponent({ name: 'CruResource' }).props('canYaml')).toBe(true);
+  });
+
+  it('should show the custom type label without HTML-escaping it', () => {
+    const t = (key: string, args?: unknown, raw?: boolean) => (raw ? 'R&D' : 'R&amp;D');
+    const wrapper = createWrapper({ _type: TYPES.OPAQUE }, _CREATE, { t, $route: { name: 'test-route', query: { type: 'custom' } } }, { focus: {} });
+
+    const typeSelect = wrapper.findAllComponents(LabeledSelect).find((select) => select.attributes('name') === 'secretType');
+
+    expect((typeSelect?.props('options') as { label: string }[])[0].label).toStrictEqual('R&D');
   });
 
   describe('nameRules', () => {

@@ -224,7 +224,7 @@ export default {
 
     <LabeledSelect
       :value="value.provisioner"
-      label="Provisioner"
+      :label="t('tableHeaders.storage_class_provisioner', undefined, true)"
       :options="provisioners"
       :localized-label="true"
       :get-option-label="getOptionLabel"

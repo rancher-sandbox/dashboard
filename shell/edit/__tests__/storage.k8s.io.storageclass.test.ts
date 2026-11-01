@@ -39,12 +39,13 @@ const createEditViewMock = {
 describe('storageClass edit', () => {
   let wrapper: VueWrapper<InstanceType<typeof StorageClass>>;
 
-  const createComponent = (showUnsupportedStorage = true) => {
+  const createComponent = (showUnsupportedStorage = true, editViewMock: object = createEditViewMock, stubs = {}) => {
     wrapper = shallowMount(StorageClass,
       {
         props:  { value: { parameters: {} } },
-        mixins: [createEditViewMock],
+        mixins: [editViewMock],
         global: {
+          stubs,
           mocks: {
             $store: {
               getters: {
@@ -80,5 +81,20 @@ describe('storageClass edit', () => {
 
     expect(nonDeprecated).toStrictEqual([...nonDeprecated].sort());
     expect(deprecated).toStrictEqual([...deprecated].sort());
+  });
+
+  it('should show the provisioner label without HTML-escaping it', () => {
+    createComponent(true, {
+      ...createEditViewMock,
+      props: {
+        ...createEditViewMock.props,
+        mode:          { type: String, default: _CREATE },
+        useTabbedHash: { type: Boolean, default: undefined },
+        defaultTab:    { type: String, default: undefined },
+      },
+      methods: { ...createEditViewMock.methods, t: (key: string, args?: unknown, raw?: boolean) => (raw ? 'R&D' : 'R&amp;D') },
+    }, { CruResource: { template: '<div><slot /></div>' } });
+
+    expect(wrapper.findComponent({ name: 'LabeledSelect' }).props('label')).toStrictEqual('R&D');
   });
 });

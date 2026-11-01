@@ -381,4 +381,37 @@ describe('component: Tabbed, side tab add/remove controls', () => {
     expect(wrapper.emitted('addTab')).toStrictEqual([[1]]);
     expect(wrapper.emitted('removeTab')).toStrictEqual([[1]]);
   });
+
+  describe('with no tabs', () => {
+    let summary: jest.SpyInstance;
+
+    // Tabbed registers with a form summary, and these mounts don't provide one
+    beforeEach(() => {
+      summary = jest.spyOn(jest.requireActual('@shell/components/TableOfContents/composables'), 'useInSummary').mockReturnValue({ summary: {} });
+    });
+
+    afterEach(() => {
+      summary.mockRestore();
+    });
+
+    const mountEmpty = (t: (key: string, args?: unknown, raw?: boolean) => string, keyExists: boolean) => mount(Tabbed, {
+      props:  { sideTabs: true },
+      global: {
+        ...defaultGlobalMountOptions,
+        mocks: {
+          ...defaultGlobalMountOptions.mocks,
+          t,
+          $store: { getters: { 'i18n/exists': () => keyExists } },
+        },
+      },
+    });
+
+    it('should label an empty side tab list in English when the host lacks its translation', () => {
+      expect(mountEmpty((key) => `%${ key }%`, false).find('.tab.disabled a').text()).toBe('(None)');
+    });
+
+    it('should label an empty side tab list without HTML-escaping it', () => {
+      expect(mountEmpty((key, args, raw) => (raw ? 'R&D' : 'R&amp;D'), true).find('.tab.disabled a').text()).toBe('R&D');
+    });
+  });
 });
