@@ -143,6 +143,11 @@ export const getters = {
   },
 
   t: (state: I18nState, _getters?: VuexStoreGetters, rootState?: I18nGetterRootState) => (key: string, args?: Record<string, any>, language?: string) => {
+    // Some callers of the mapped getter pass `true` here, as they would for `raw` on the global `t`
+    if ( typeof language !== 'string' ) {
+      language = undefined;
+    }
+
     if (state.selected === NONE && !language) {
       return `%${ key }%`;
     }

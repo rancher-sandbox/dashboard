@@ -236,6 +236,20 @@ describe('i18n store', () => {
         expect(translate('greeting', {}, 'en-us')).toStrictEqual('Hello');
       });
 
+      it('uses the selected locale when the third argument is not a locale name', () => {
+        const s = makeState({ selected: 'zh-hans' });
+        const translate = getters.t(s);
+
+        expect(translate('greeting', {}, true as any)).toStrictEqual('你好');
+      });
+
+      it('returns a %key% placeholder when selected is NONE and the third argument is not a locale name', () => {
+        const s = makeState({ selected: NONE });
+        const translate = getters.t(s);
+
+        expect(translate('t.noneKeyRaw', {}, true as any)).toStrictEqual('%t.noneKeyRaw%');
+      });
+
       describe('i18n globals ([[name]] substitution)', () => {
         // The formatter cache in i18n.js is keyed by locale/key; use unique keys
         // per test so results do not leak between cases. Keys must not contain
