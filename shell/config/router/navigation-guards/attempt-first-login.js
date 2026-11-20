@@ -13,6 +13,14 @@ export async function attemptFirstLogin(to, from, next, { store }) {
     return next();
   }
 
+  // Rancher Desktop serves the dashboard from Steve alone, which doesn't implement Rancher's login
+  // API. But when a user registers the cluster with a Rancher server, Rancher's cluster agent
+  // creates a first-login setting that reads "true", so the setup below would send the dashboard
+  // to a login page where every login fails.
+  if (process.env.rancherEnv === 'desktop') {
+    return next();
+  }
+
   // Initial ?setup=admin-password can technically be on any route
   let initialPass = to.query[SETUP];
   let firstLogin = null;
