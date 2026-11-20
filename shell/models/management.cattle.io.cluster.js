@@ -31,11 +31,12 @@ const DEFAULT_BADGE_COLOR = '#707070';
 // If the logo is not named with the provider name, add an override here
 const PROVIDER_LOGO_OVERRIDE = {};
 
-function findRelationship(verb, type, relationships = []) {
+function findRelationship(verb, type, relationships) {
   const from = `${ verb }Type`;
   const id = `${ verb }Id`;
 
-  return relationships.find((r) => r[from] === type)?.[id];
+  // Steve sends null for an object without relationships.
+  return relationships?.find((r) => r[from] === type)?.[id];
 }
 
 export default class MgmtCluster extends SteveModel {

@@ -563,4 +563,18 @@ describe('class MgmtCluster', () => {
       expect(createCluster(annotation, globalSetting).isVersionManagementEnabled).toBe(expected);
     });
   });
+
+  describe('provClusterId', () => {
+    const testCases: any[][] = [
+      [undefined, undefined],
+      [null, undefined],
+      [[{ toType: 'provisioning.cattle.io.cluster', toId: 'fleet-local/local' }], 'fleet-local/local'],
+    ];
+
+    it.each(testCases)('should look up the provisioning cluster id in relationships %p', (relationships: any, expected: any) => {
+      const cluster = new MgmtCluster({ spec: { internal: true }, metadata: { relationships } });
+
+      expect(cluster.provClusterId).toBe(expected);
+    });
+  });
 });
