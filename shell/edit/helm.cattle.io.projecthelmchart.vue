@@ -67,7 +67,7 @@ export default {
         return;
       }
 
-      const configMapRelationship = neu.metadata?.relationships.find((relationship) => relationship?.toType === CONFIG_MAP);
+      const configMapRelationship = (neu.metadata?.relationships || []).find((relationship) => relationship?.toType === CONFIG_MAP);
 
       if (!configMapRelationship?.toId) {
         return;
@@ -91,7 +91,7 @@ export default {
 
   methods: {
     getNamespaceConfigMapId(namespace) {
-      return this.currentNamespace?.metadata?.relationships.find((relationship) => relationship?.toType === 'configmap')?.toId;
+      return (namespace?.metadata?.relationships || []).find((relationship) => relationship?.toType === 'configmap')?.toId;
     },
     namespaceFilter(namespace) {
       const excludeProjects = [...this.systemNamespaces?.systemProjectLabelValues || [], this.systemNamespaces?.projectReleaseLabelValue];
