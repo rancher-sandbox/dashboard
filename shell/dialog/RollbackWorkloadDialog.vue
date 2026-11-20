@@ -89,7 +89,7 @@ export default {
         const allRevisions = response;
 
         const hasRelationshipWithCurrentWorkload = ( replicaSet ) => {
-          const relationshipsOfReplicaSet = replicaSet.metadata.relationships;
+          const relationshipsOfReplicaSet = replicaSet.metadata.relationships || [];
 
           const revisionsOfCurrentWorkload = relationshipsOfReplicaSet.filter(( relationship ) => {
             const isRevisionOfCurrentWorkload = relationship.fromId && relationship.fromId === `${ this.workloadNamespace }/${ this.workloadName }`;
