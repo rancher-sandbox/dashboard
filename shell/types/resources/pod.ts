@@ -1,7 +1,8 @@
 /**
- * Takes the contents of the POD restarts value `1 (2m47s ago)` and splits it into `1` and `2m47s ago`
+ * Takes the contents of the POD restarts value `1 (2m47s ago)` and splits it into `1` and `2m47s ago`.
+ * Without a last restart time the value is only the count, such as `0`.
  */
-export const POD_RESTARTS_REG_EX = /^(\d+)\s*\(([^)]+)\)/;
+export const POD_RESTARTS_REG_EX = /^(\d+)(?:\s*\(([^)]+)\))?/;
 
 /**
  * POD restarts value can be split into two (restart count and last restarted).
