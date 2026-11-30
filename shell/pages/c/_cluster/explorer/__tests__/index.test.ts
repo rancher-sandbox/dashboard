@@ -3,6 +3,7 @@ import Dashboard from '@shell/pages/c/_cluster/explorer/index.vue';
 import { flushPromises, shallowMount } from '@vue/test-utils';
 import { STATES_ENUM } from '@shell/plugins/dashboard-store/resource-class';
 import { METRIC, NODE, WORKLOAD_TYPES } from '@shell/config/types';
+import HardwareResourceGauge from '@shell/components/HardwareResourceGauge.vue';
 
 interface MockCluster {
   id: string;
@@ -333,6 +334,7 @@ describe('page: cluster dashboard', () => {
       id,
       isCountedInClusterResources: counted,
       usage,
+      hasPodRequests:              true,
       cpuUsage:                    usage?.cpu ?? 0,
       ramUsage:                    usage?.memory ?? 0,
       cpuCapacity:                 4 * size,
@@ -347,7 +349,19 @@ describe('page: cluster dashboard', () => {
 
     const cordoned = node('cordoned', false, 25, { cpu: 50, memory: 100 * GiB });
 
-    const createWrapper = ({ nodes = [node('counted-1', true), node('counted-2', true), cordoned], canListNodes = true, nodesLoaded = true } = {}) => {
+    const clusterStatus: MockCluster['status'] = {
+      provider:    'foo',
+      allocatable: {
+        cpu: '6', memory: '12Gi', pods: '200'
+      },
+      requested: {
+        cpu: '2', memory: '4Gi', pods: '20'
+      },
+    };
+
+    const createWrapper = ({
+      nodes = [node('counted-1', true), node('counted-2', true), cordoned], canListNodes = true, nodesLoaded = true, status = clusterStatus
+    } = {}) => {
       const options = createMountOptions();
       const { getters } = options.global.mocks.$store;
 
@@ -355,15 +369,7 @@ describe('page: cluster dashboard', () => {
       getters['cluster/canList'] = jest.fn((type: string) => type === NODE && canListNodes);
       getters['cluster/haveAll'] = jest.fn((type: string) => type === NODE && canListNodes && nodesLoaded);
       getters['cluster/all'] = jest.fn((type: string) => (type === NODE && canListNodes && nodesLoaded ? nodes : []));
-      getters.currentCluster.status = {
-        provider:    'foo',
-        allocatable: {
-          cpu: '6', memory: '12Gi', pods: '200'
-        },
-        requested: {
-          cpu: '2', memory: '4Gi', pods: '20'
-        },
-      };
+      getters.currentCluster.status = status;
       options.global.mocks.$store.dispatch = jest.fn(() => Promise.resolve([]));
 
       return shallowMount(Dashboard, options);
@@ -461,6 +467,44 @@ describe('page: cluster dashboard', () => {
 
     it('should not show the capacity when no node is counted', async() => {
       const wrapper = createWrapper({ nodes: [node('cordoned', false)] });
+
+      await flushPromises();
+
+      expect(wrapper.find('.hardware-resource-gauges').exists()).toBe(false);
+    });
+
+    it('should leave out pods and reserved when the counted nodes lack their pod requests', async() => {
+      const wrapper = createWrapper({ nodes: [{ ...node('counted-1', true), hasPodRequests: false }, cordoned] });
+
+      await flushPromises();
+
+      expect(wrapper.findAllComponents(HardwareResourceGauge).map((gauge) => gauge.props('reserved'))).toStrictEqual([null, null]);
+    });
+
+    it('should keep used when the counted nodes lack their pod requests', async() => {
+      const wrapper = createWrapper({ nodes: [{ ...node('counted-1', true), hasPodRequests: false }, cordoned] });
+
+      await flushPromises();
+
+      expect(wrapper.findAllComponents(HardwareResourceGauge).map((gauge) => gauge.props('used'))).toStrictEqual([
+        expect.objectContaining({ total: 4, useful: 0.5 }),
+        expect.objectContaining({ total: 8 * GiB, useful: GiB }),
+      ]);
+    });
+
+    it('should leave out pods and reserved when only some counted nodes have their pod requests', async() => {
+      const wrapper = createWrapper({ nodes: [node('counted-1', true), { ...node('counted-2', true), hasPodRequests: false }] });
+
+      await flushPromises();
+
+      expect(wrapper.findAllComponents(HardwareResourceGauge).map((gauge) => gauge.props('reserved'))).toStrictEqual([null, null]);
+    });
+
+    it.each([
+      ['allocatable', { provider: 'foo' }],
+      ['requested', { provider: 'foo', allocatable: clusterStatus.allocatable }],
+    ])('should not show the capacity while the nodes load if the cluster status lacks %s', async(_, status) => {
+      const wrapper = createWrapper({ nodesLoaded: false, status });
 
       await flushPromises();
 

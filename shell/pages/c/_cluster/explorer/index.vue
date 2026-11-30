@@ -313,7 +313,17 @@ export default {
         return this.countedNodes.length > 0;
       }
 
-      return this.currentCluster?.status?.allocatable?.cpu !== '0' && this.currentCluster?.status?.requested?.cpu !== '0';
+      const { allocatable, requested } = this.currentCluster?.status || {};
+
+      return !!allocatable && !!requested && allocatable.cpu !== '0' && requested.cpu !== '0';
+    },
+
+    /**
+     * Whether to show the Pods gauge and Reserved. Once they're summed over the nodes, a counted node without its pod requests would
+     * add 0 to what's reserved but all of its allocatable to the total, so they'd read too low
+     */
+    hasReserved() {
+      return !this.haveNodes || this.countedNodes.every((node) => node.hasPodRequests);
     },
 
     /**
@@ -724,12 +734,13 @@ export default {
       class="hardware-resource-gauges"
     >
       <HardwareResourceGauge
+        v-if="hasReserved"
         :name="t('clusterIndexPage.hardwareResourceGauge.pods')"
         :used="podsUsed"
       />
       <HardwareResourceGauge
         :name="t('clusterIndexPage.hardwareResourceGauge.cores')"
-        :reserved="cpuReserved"
+        :reserved="hasReserved ? cpuReserved : null"
         :used="cpuUsed"
         :used-tooltip="t('clusterIndexPage.hardwareResourceGauge.usedTooltip')"
         :reserved-tooltip="t('clusterIndexPage.hardwareResourceGauge.reservedTooltip')"
@@ -737,7 +748,7 @@ export default {
       />
       <HardwareResourceGauge
         :name="t('clusterIndexPage.hardwareResourceGauge.ram')"
-        :reserved="ramReserved"
+        :reserved="hasReserved ? ramReserved : null"
         :used="ramUsed"
         :used-tooltip="t('clusterIndexPage.hardwareResourceGauge.usedTooltip')"
         :reserved-tooltip="t('clusterIndexPage.hardwareResourceGauge.reservedTooltip')"

@@ -75,6 +75,18 @@ describe('class Node', () => {
       expect([node.podReserved, node.podUsagePercentage]).toStrictEqual([25, '25']);
     });
 
+    it.each([
+      ['when it has the annotation, even with no pods on the node', { 'management.cattle.io/pod-requests': '{}' }, true],
+      ['when it lacks the annotation', {}, false],
+      ['when it lacks an annotations map', null, false],
+    ])('should say whether it has its pod requests %s', (_, annotations, result) => {
+      expect(createNode({ annotations }).hasPodRequests).toStrictEqual(result);
+    });
+
+    it('should give empty pod requests when it lacks an annotations map', () => {
+      expect(createNode({ annotations: null }).podRequests).toStrictEqual({});
+    });
+
     it('should have no CPU or memory when the status has none, so the cluster dashboard can still sum the nodes', () => {
       const node = createNode({ status: { capacity: {}, allocatable: {} } });
 
