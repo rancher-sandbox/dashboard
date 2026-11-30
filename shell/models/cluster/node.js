@@ -8,6 +8,8 @@ import { parseSi } from '@shell/utils/units';
 import SteveModel from '@shell/plugins/steve/steve-class';
 import { LOCAL } from '@shell/config/query-params';
 
+const POD_REQUESTS = 'management.cattle.io/pod-requests';
+
 export default class ClusterNode extends SteveModel {
   get _availableActions() {
     const normanAction = this.norman?.actions || {};
@@ -267,7 +269,15 @@ export default class ClusterNode extends SteveModel {
   }
 
   get podRequests() {
-    return JSON.parse(this.metadata.annotations['management.cattle.io/pod-requests'] || '{}');
+    return JSON.parse(this.metadata?.annotations?.[POD_REQUESTS] || '{}');
+  }
+
+  /**
+   * Whether Rancher's agent has annotated the node with what its pods request. Without that annotation the reserved values read 0,
+   * but they're unknown
+   */
+  get hasPodRequests() {
+    return !!this.metadata?.annotations?.[POD_REQUESTS];
   }
 
   get isPidPressureOk() {
