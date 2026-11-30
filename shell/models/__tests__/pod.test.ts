@@ -178,6 +178,19 @@ describe('class Pod', () => {
     });
   });
 
+  describe('restartsCount and restartsLaster', () => {
+    const createPodWithRestarts = (restarts: string): any => createPod({ metadata: { fields: ['frontend-57b8b59b77-abcde', '1/1', 'Running', restarts] } });
+
+    it.each([
+      ['the count', '4 (3h38m ago)', 'restartsCount', '4'],
+      ['the time since the last restart', '4 (3h38m ago)', 'restartsLaster', '3h38m ago'],
+      ['the count alone when the column lacks a time since the last restart', '0', 'restartsCount', '0'],
+      ['no time since the last restart when the column lacks one', '0', 'restartsLaster', ''],
+    ])('should take from the restarts column %s', (_, restarts, field, result) => {
+      expect(createPodWithRestarts(restarts)[field]).toStrictEqual(result);
+    });
+  });
+
   describe('node row in details', () => {
     const nodeName = 'ip-172-31-13-111';
 
