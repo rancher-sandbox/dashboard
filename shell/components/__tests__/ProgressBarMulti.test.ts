@@ -30,6 +30,12 @@ describe('component: ProgressBarMulti', () => {
     expect(wrapper.attributes('aria-label')).toStrictEqual(expected);
   });
 
+  it('should separate the aria label entries of several values', () => {
+    const wrapper = mountBar([{ value: 3, label: 'Running' }, { value: 1, label: 'Error' }]);
+
+    expect(wrapper.attributes('aria-label')).toStrictEqual('3 items Running, 1 item Error');
+  });
+
   it('should have an empty aria label for no values', () => {
     expect(mountBar([]).attributes('aria-label')).toStrictEqual('');
   });

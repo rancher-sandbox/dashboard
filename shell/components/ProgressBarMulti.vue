@@ -92,13 +92,7 @@ export default {
     },
     ariaLabelText() {
       if (Array.isArray(this.values) && this.values.length) {
-        let ariaLabel = '';
-
-        this.values.forEach((val) => {
-          ariaLabel += this.t('progressBar.ariaLabel', { count: val.value, label: val.label }, true);
-        });
-
-        return ariaLabel;
+        return this.values.map((val) => this.t('progressBar.ariaLabel', { count: val.value, label: val.label }, true)).join(', ');
       }
 
       return '';
