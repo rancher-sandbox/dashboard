@@ -2,6 +2,7 @@ import { actions, getters, mutations } from '../index';
 import { MANAGEMENT } from '@shell/config/types';
 import { ClusterNotFoundError } from '@shell/utils/error';
 import paginationUtils from '@shell/utils/pagination-utils';
+import { getVendor, setVendor } from '@shell/config/private-label';
 
 describe('mutations', () => {
   describe('updateNamespaces', () => {
@@ -162,6 +163,43 @@ describe('actions', () => {
       const featureWaits = dispatch.mock.calls.filter(([action, opt]) => action === 'management/waitForHaveAll' && opt.type === MANAGEMENT.FEATURE);
 
       expect(featureWaits).toHaveLength(waits);
+    });
+  });
+
+  describe('loadManagement', () => {
+    const rancherEnv = process.env.rancherEnv;
+
+    afterEach(() => {
+      if (rancherEnv === undefined) {
+        delete process.env.rancherEnv;
+      } else {
+        process.env.rancherEnv = rancherEnv;
+      }
+      // private-label.js's initial vendor, which it doesn't export
+      setVendor('Rancher Community');
+    });
+
+    it.each([
+      ['desktop', 'Rancher Desktop'],
+      ['web', 'Rancher Community'],
+    ])('with rancherEnv %s, should have the vendor %s after loading a ui-pl setting of "rancher"', async(env, vendor) => {
+      jest.spyOn(console, 'log').mockImplementation();
+      jest.spyOn(paginationUtils, 'isEnabled').mockReturnValue(false);
+      process.env.rancherEnv = env;
+      setVendor('Rancher Desktop');
+      const settings = [{ id: 'ui-pl', value: 'rancher' }];
+      const dispatch = jest.fn((action, opt) => (action === 'management/findAll' && opt.type === MANAGEMENT.SETTING ? settings : undefined));
+      const stateGetters = {
+        'management/canList':   (type: string) => type === MANAGEMENT.SETTING,
+        'management/schemaFor': () => undefined,
+        'management/byId':      () => undefined,
+      };
+
+      await actions.loadManagement({
+        state: {}, commit: jest.fn(), dispatch, getters: stateGetters, rootGetters: {}
+      } as any);
+
+      expect(getVendor()).toStrictEqual(vendor);
     });
   });
 

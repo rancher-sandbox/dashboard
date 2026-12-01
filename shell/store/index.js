@@ -860,7 +860,10 @@ export const actions = {
     const brand = res[MANAGEMENT.SETTING]?.find((x) => x.id === SETTING.BRAND)?.value;
     const systemNamespaces = res[MANAGEMENT.SETTING]?.find((x) => x.id === SETTING.SYSTEM_NAMESPACES);
 
-    if ( pl ) {
+    // Rancher Desktop sets its own vendor name. But when a user registers the cluster with a
+    // Rancher server, Rancher's cluster agent creates a ui-pl setting that reads "rancher", and
+    // setVendor would replace the name with Rancher's.
+    if ( pl && process.env.rancherEnv !== 'desktop' ) {
       setVendor(pl);
     }
 
