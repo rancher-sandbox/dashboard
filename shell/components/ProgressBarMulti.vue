@@ -92,13 +92,11 @@ export default {
     },
     ariaLabelText() {
       if (Array.isArray(this.values) && this.values.length) {
-        let ariaLabel = '';
+        // An extension bundles this component but uses the host Rancher's translations, which can lack this key
+        const exists = this.$store.getters['i18n/exists'];
+        const translate = typeof exists === 'function' && exists('progressBar.ariaLabel');
 
-        this.values.forEach((val) => {
-          ariaLabel += this.t('progressBar.ariaLabel', { count: val.value, label: val.label }, true);
-        });
-
-        return ariaLabel;
+        return this.values.map((val) => (translate ? this.t('progressBar.ariaLabel', { count: val.value, label: val.label }, true) : `${ new Intl.NumberFormat('en-US').format(val.value) } ${ val.value === 1 ? 'item' : 'items' } ${ val.label }`)).join(', ');
       }
 
       return '';
