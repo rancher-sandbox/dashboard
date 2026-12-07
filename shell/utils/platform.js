@@ -9,6 +9,17 @@ export const alternateKey = (isMac ? 'metaKey' : 'ctrlKey');
 export const alternateLabel = (isMac ? 'Command' : 'Control');
 
 /**
+ * `alternateLabel` in the user's language. Unescaped, because the caller puts it into another translation,
+ * and that `t` call decides whether to escape the whole sentence.
+ *
+ * Takes the store, not a component's `t`. The i18n plugin's global `t` reads the store from `this.$store`, and
+ * when this function calls it as a plain function, `this` is undefined and the call throws.
+ */
+export function alternateKeyLabel(store) {
+  return store.getters['i18n/t'](isMac ? 'generic.keys.command' : 'generic.keys.control');
+}
+
+/**
  * A keyboard shortcut as a user READS it, the keys hyphenated: `⌘-Shift-P` rather than `⌘⇧P`, which arrives as
  * one unfamiliar word and has to be picked apart before it can be followed.
  *

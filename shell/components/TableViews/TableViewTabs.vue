@@ -163,11 +163,14 @@ let flashFrame = 0;
 let tabScrollFrame = 0;
 
 const shortcuts = computed(() => {
-  const modifier = isMac ? '⌘' : 'Ctrl';
+  // An extension bundles this component but uses the host Rancher's translations, which can lack these keys
+  const exists = store.getters['i18n/exists'];
+  const keyName = (key: string, english: string) => (typeof exists === 'function' && exists(key) ? t(key, undefined, true) : english);
+  const modifier = isMac ? '⌘' : keyName('generic.keys.ctrl', 'Ctrl');
 
   return {
     save:      shortcutLabel([modifier, 'S']),
-    saveAsNew: shortcutLabel([modifier, 'Shift', 'S']),
+    saveAsNew: shortcutLabel([modifier, keyName('generic.keys.shift', 'Shift'), 'S']),
     duplicate: shortcutLabel([modifier, 'D']),
   };
 });

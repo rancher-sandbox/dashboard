@@ -23,7 +23,7 @@ const pinnable = computed(() => pinnableCluster(props.cluster));
 // Bound `.anywhere`: a filter box holding the caret is no reason not to pin the cluster on screen. The
 // switcher flyout takes the same combo but silences shortcuts while it is open, so the two never clash.
 const shortcutKeys = { windows: ['alt', 'p'], mac: ['meta', 'shift', 'p'] };
-const shortcut = computed(() => shortcutLabel(isMac ? ['⌘', 'Shift', 'P'] : ['Alt', 'P']));
+const shortcut = computed(() => shortcutLabel(isMac ? ['⌘', t('generic.keys.shift', undefined, true), 'P'] : [t('generic.keys.alt', undefined, true), 'P']));
 const ariaShortcut = isMac ? 'Meta+Shift+P' : 'Alt+P';
 
 const tooltip = computed(() => {

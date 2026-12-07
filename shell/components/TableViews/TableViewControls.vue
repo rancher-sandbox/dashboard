@@ -97,7 +97,14 @@ const announce = async(message: string) => {
   announcement.value = message;
 };
 
-const moveKeysHint = computed(() => t('tableViews.columns.moveKeys', { modifier: isMac ? 'Option' : 'Alt' }));
+const moveKeysHint = computed(() => {
+  const modifierKey = isMac ? 'generic.keys.option' : 'generic.keys.alt';
+  // An extension bundles this component but uses the host Rancher's translations, which can lack this key
+  const exists = store.getters['i18n/exists'];
+  const modifier = typeof exists === 'function' && exists(modifierKey) ? t(modifierKey, undefined, true) : (isMac ? 'Option' : 'Alt');
+
+  return t('tableViews.columns.moveKeys', { modifier }, true);
+});
 
 /** Held back while the box has the caret, so `state:` isn't reported halfway through `state:active` */
 const shownProblems = computed(() => (queryFocused.value ? [] : validateQuery(props.view.query, props.fields)));
@@ -490,7 +497,7 @@ watch(groupPanel, (panel) => {
                       :disabled="isCoreColumn(field)"
                       :data-col-id="field.id"
                       :data-testid="`table-views-col-${ field.id }`"
-                      :aria-description="isCoreColumn(field) ? t('tableViews.columns.locked') : moveKeysHint"
+                      :aria-description="isCoreColumn(field) ? t('tableViews.columns.locked', undefined, true) : moveKeysHint"
                       @click="toggleColumn(field)"
                       @keydown.alt.up.prevent.stop="moveColumn(field, -1)"
                       @keydown.alt.down.prevent.stop="moveColumn(field, 1)"

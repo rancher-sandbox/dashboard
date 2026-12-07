@@ -99,6 +99,10 @@ describe('NavActionBar.vue', () => {
     jest.clearAllMocks();
   });
 
+  it('translates the key name of the jump-to shortcut', () => {
+    expect((mountBar().vm as any).shortcutHint).toStrictEqual('generic.keys.ctrl-K');
+  });
+
   it('renders the jump-to input with the placeholder', () => {
     const wrapper = mountBar();
 

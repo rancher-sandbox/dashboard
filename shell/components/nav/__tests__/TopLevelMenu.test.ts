@@ -1368,7 +1368,7 @@ describe('topLevelMenu', () => {
       const vm = mountNav().vm as any;
 
       // Hyphenated for reading — `\u2318J` arrives as one unfamiliar word.
-      expect(vm.switcherShortcutLabel).toStrictEqual(isMac ? '\u2318-J' : 'Ctrl-J');
+      expect(vm.switcherShortcutLabel).toStrictEqual(isMac ? '\u2318-J' : '%generic.keys.ctrl%-J');
       // NOT hyphenated: `aria-keyshortcuts` is defined to take this form, and is parsed rather than read.
       expect(vm.switcherKeyShortcut).toStrictEqual(isMac ? 'Meta+J' : 'Control+J');
     });

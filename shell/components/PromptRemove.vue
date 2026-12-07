@@ -5,7 +5,7 @@ import { get, isEmpty } from '@shell/utils/object';
 import { escapeHtml, resourceNames } from '@shell/utils/string';
 import { Card } from '@components/Card';
 import { Checkbox } from '@components/Form/Checkbox';
-import { alternateLabel } from '@shell/utils/platform';
+import { alternateKeyLabel } from '@shell/utils/platform';
 import { uniq } from '@shell/utils/array';
 import AsyncButton from '@shell/components/AsyncButton';
 import { CATALOG as CATALOG_ANNOTATIONS } from '@shell/config/labels-annotations';
@@ -111,7 +111,7 @@ export default {
     },
 
     protip() {
-      return this.t('promptRemove.protip', { alternateLabel });
+      return this.t('promptRemove.protip', { alternateLabel: alternateKeyLabel(this.$store) });
     },
 
     deleteDisabled() {
