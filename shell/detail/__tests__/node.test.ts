@@ -9,6 +9,8 @@ describe('view: node detail', () => {
       'cluster/paginationEnabled': () => false,
       'type-map/headersFor':       jest.fn(),
       'i18n/t':                    (key: string) => key,
+      // The contract of the real getter: the translation when the key exists, else the fallback
+      'i18n/withFallback':         (key: string, fallback: string) => (key.endsWith('.newField') ? fallback : `%${ key }%`),
       currentCluster:              { id: 'local' },
     },
     dispatch: jest.fn(),
@@ -126,6 +128,28 @@ describe('view: node detail', () => {
 
     expect(gauge.props('usedTooltip')).toContain('hardwareResourceGauge.usedTooltip');
     expect(gauge.props('reservedTooltip')).toContain('hardwareResourceGauge.reservedTooltip');
+  });
+
+  describe('info', () => {
+    function infoRows(nodeInfo: object) {
+      return (createWrapper({ status: { ...defaultNodeValue.status, nodeInfo } }).vm as any).infoTableRows;
+    }
+
+    it('should show a field without an en-us label under its field name', () => {
+      expect(infoRows({ kubeletVersion: 'v1.37.2', newField: 'value' })).toStrictEqual([
+        { key: '%node.detail.tab.info.key.kubeletVersion%', value: 'v1.37.2' },
+        { key: 'newField', value: 'value' },
+      ]);
+    });
+
+    it.each([
+      [true, '%generic.yes%'],
+      [false, '%generic.no%'],
+    ])('should show boolean %s as %s', (value, expected) => {
+      expect(infoRows({ runningInUserNamespace: value })).toStrictEqual([
+        { key: '%node.detail.tab.info.key.runningInUserNamespace%', value: expected },
+      ]);
+    });
   });
 
   // The same as the cluster dashboard, so one node reads the same on both
