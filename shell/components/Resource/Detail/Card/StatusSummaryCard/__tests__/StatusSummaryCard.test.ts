@@ -8,6 +8,17 @@ import type { StatusSummaryCardProps } from '@shell/components/Resource/Detail/C
 const mockRouterPush = jest.fn();
 
 jest.mock('vue-router', () => ({ useRouter: () => ({ push: mockRouterPush }) }));
+let mockKeyExists = true;
+
+jest.mock('vuex', () => ({ useStore: () => ({ getters: { 'i18n/exists': () => mockKeyExists } }) }));
+jest.mock('@shell/assets/translations/en-us.yaml', () => jest.requireActual('@shell/plugins/__tests__/utils/en-us').enUs);
+jest.mock('@shell/composables/useI18n', () => {
+  const translate = jest.requireActual('@shell/plugins/__tests__/utils/i18n').t;
+  // Like stringFor(), wrap a key missing from the host's translations in % signs
+  const t = jest.fn((key: string, ...rest: any[]) => (mockKeyExists ? translate(key, ...rest) : `%${ key }%`));
+
+  return { useI18n: () => ({ t }) };
+});
 
 const listRoute = { name: 'list' };
 const errorRoute = { name: 'list', query: { stateFilter: 'error' } };
@@ -44,6 +55,7 @@ describe('component: StatusSummaryCard', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockKeyExists = true;
     window.getSelection = jest.fn().mockReturnValue({ toString: () => '' });
   });
 
@@ -58,6 +70,30 @@ describe('component: StatusSummaryCard', () => {
       const wrapper = mountCard();
 
       expect(wrapper.attributes('aria-label')).toStrictEqual('Deployments: 3 total');
+    });
+
+    it('should describe the card and each count in English when the host lacks their translations', () => {
+      mockKeyExists = false;
+      const wrapper = mountCard();
+
+      expect(wrapper.attributes('aria-label')).toStrictEqual('Deployments: 3 total');
+      expect(wrapper.findComponent(RcCounterBadge).props('ariaLabel')).toStrictEqual('1 Error');
+    });
+
+    it('should describe the card and each count without HTML-escaping the title or label', () => {
+      const wrapper = mountCard({
+        title: 'R&D',
+        rows:  [{
+          key: 'running', label: "Chip's", color: 'success', count: 2
+        }],
+      });
+
+      const { t } = jest.requireMock('@shell/composables/useI18n').useI18n();
+
+      expect(t).toHaveBeenCalledWith('component.resource.detail.card.statusSummaryCard.ariaLabel.card', { title: 'R&D', total: 3 }, true);
+      expect(t).toHaveBeenCalledWith('component.resource.detail.card.statusSummaryCard.ariaLabel.row', { count: 2, label: "Chip's" }, true);
+      expect(wrapper.attributes('aria-label')).toStrictEqual('R&D: 3 total');
+      expect(wrapper.findComponent(RcCounterBadge).props('ariaLabel')).toStrictEqual("2 Chip's");
     });
 
     it('should pass the segments to the status bar', () => {

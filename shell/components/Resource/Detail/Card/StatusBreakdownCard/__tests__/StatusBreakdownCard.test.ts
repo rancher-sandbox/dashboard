@@ -3,7 +3,8 @@ import StatusBreakdownCard from '@shell/components/Resource/Detail/Card/StatusBr
 import SubtleLink from '@shell/components/SubtleLink.vue';
 import type { StatusBreakdownCardProps } from '@shell/components/Resource/Detail/Card/StatusBreakdownCard/types';
 
-jest.mock('@shell/composables/useI18n', () => ({ useI18n: () => ({ t: (key: string, args?: Record<string, unknown>) => `%${ key }%${ args ? JSON.stringify(args) : '' }` }) }));
+jest.mock('@shell/assets/translations/en-us.yaml', () => jest.requireActual('@shell/plugins/__tests__/utils/en-us').enUs);
+jest.mock('@shell/composables/useI18n', () => ({ useI18n: () => ({ t: jest.requireActual('@shell/plugins/__tests__/utils/i18n').t }) }));
 
 jest.mock('vuex', () => ({ useStore: () => ({}) }));
 
@@ -119,9 +120,13 @@ describe('component: StatusBreakdownCard', () => {
       const wrapper = mountCard();
       const count = wrapper.findAll('.breakdown-row')[0].findAll('.count')[0];
 
-      expect(count.attributes('aria-label')).toStrictEqual(
-        '%component.resource.detail.card.statusBreakdownCard.ariaLabel.count%{"count":3,"label":"Pods","color":"%component.resource.detail.card.statusBreakdownCard.color.error%"}'
-      );
+      expect(count.attributes('aria-label')).toStrictEqual('3 Pods, Error');
+    });
+
+    it('should describe a count without HTML-escaping its label', () => {
+      const wrapper = mountCard({ rows: [{ ...defaultProps.rows[1], label: "R&D's Jobs" }] });
+
+      expect(wrapper.find('.breakdown-row .count').attributes('aria-label')).toStrictEqual("2 R&D's Jobs, Error");
     });
   });
 

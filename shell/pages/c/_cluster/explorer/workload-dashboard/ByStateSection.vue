@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useStore } from 'vuex';
+import { useI18n } from '@shell/composables/useI18n';
+import type { StateColor } from '@shell/utils/style';
 import WorkloadCard from './WorkloadCard.vue';
 import type { WorkloadDashboardByStateLayout, WorkloadDashboardResourceRouteFn } from './types';
 
@@ -7,6 +10,12 @@ const props = defineProps<{
   layout: WorkloadDashboardByStateLayout;
   resourceRoute: WorkloadDashboardResourceRouteFn;
 }>();
+
+const { t } = useI18n(useStore());
+
+function stateCardAriaLabel(color: StateColor): string {
+  return t('workloadDashboard.stateCard.ariaLabel', { state: t(`component.resource.detail.card.statusBreakdownCard.color.${ color }`, undefined, true) }, true);
+}
 
 const gridTemplateRows = computed(() => {
   return `repeat(${ Math.max(1, props.layout.cards?.length) }, auto)`;
@@ -71,7 +80,7 @@ function toCardRows(rows: typeof props.layout.cards[0]['rows']) {
       data-testid="workload-dashboard-state-card"
       :class="'state-card--' + card.color"
       :rows="toCardRows(card.rows)"
-      :aria-label="card.color + ' workloads'"
+      :aria-label="stateCardAriaLabel(card.color)"
     />
     <WorkloadCard
       v-if="layout.subHero"
@@ -79,7 +88,7 @@ function toCardRows(rows: typeof props.layout.cards[0]['rows']) {
       data-testid="workload-dashboard-state-card"
       :class="'state-card--' + layout.subHero.color"
       :rows="toCardRows(layout.subHero.rows)"
-      :aria-label="layout.subHero.color + ' workloads'"
+      :aria-label="stateCardAriaLabel(layout.subHero.color)"
     />
     <WorkloadCard
       v-if="layout.hero"
@@ -88,7 +97,7 @@ function toCardRows(rows: typeof props.layout.cards[0]['rows']) {
       :class="['state-card--' + layout.hero.color, 'bento-hero--' + heroMode]"
       :body-columns="heroBodyColumns"
       :rows="toCardRows(layout.hero.rows)"
-      :aria-label="layout.hero.color + ' workloads'"
+      :aria-label="stateCardAriaLabel(layout.hero.color)"
     />
   </div>
 </template>

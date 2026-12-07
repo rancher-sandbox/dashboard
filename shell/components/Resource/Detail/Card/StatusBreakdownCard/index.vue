@@ -33,8 +33,8 @@ function countAriaLabel(row: StatusBreakdownRow, c: StatusBreakdownCount): strin
   return t('component.resource.detail.card.statusBreakdownCard.ariaLabel.count', {
     count: c.count,
     label: row.label,
-    color: t(`component.resource.detail.card.statusBreakdownCard.color.${ c.color }`),
-  });
+    color: t(`component.resource.detail.card.statusBreakdownCard.color.${ c.color }`, undefined, true),
+  }, true);
 }
 
 // Let text selection and inner links work, but treat a plain click anywhere on the card as "select".

@@ -8323,6 +8323,8 @@ workloadDashboard:
     title: No workloads to show
     message: "Tips: Update the namespace filter above or <resetLink>reset the namespaces filter</resetLink>."
     docsMessage: "Want to learn more about Workloads? Read our <docsLink>documentation</docsLink>."
+  stateCard:
+    ariaLabel: 'Workloads: {state}'
 
 workload:
   scaleWorkloads: Scale workloads
@@ -10272,6 +10274,10 @@ component:
             info: Info
             success: Success
             disabled: Disabled
+        statusSummaryCard:
+          ariaLabel:
+            card: '{title}: {total} total'
+            row: '{count} {label}'
         extrasCard:
           title: Extras
           message: 'Consider installing additional <extensionsLink>extensions</extensionsLink> and / or <clusterToolsLink>cluster tools</clusterToolsLink> to enrich your Rancher experience.'
