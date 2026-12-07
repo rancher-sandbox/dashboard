@@ -130,12 +130,10 @@ export default defineComponent({
         {
           ...MGMT_CLUSTER_PROVIDER,
           labelKey: 'landing.clusters.provider',
-          subLabel: this.t('landing.clusters.distro'),
         },
         {
           ...MGMT_CLUSTER_KUBE_VERSION,
           labelKey: 'landing.clusters.kubernetesVersion',
-          subLabel: this.t('landing.clusters.architecture'),
         },
         cpuHeader,
         memoryHeader,
@@ -159,12 +157,10 @@ export default defineComponent({
         {
           ...STEVE_MGMT_CLUSTER_PROVIDER,
           labelKey: 'landing.clusters.provider',
-          subLabel: this.t('landing.clusters.distro'),
         },
         {
           ...STEVE_MGMT_CLUSTER_KUBE_VERSION,
           labelKey: 'landing.clusters.kubernetesVersion',
-          subLabel: this.t('landing.clusters.architecture'),
         },
         cpuHeader,
         memoryHeader,

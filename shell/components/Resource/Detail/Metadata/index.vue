@@ -50,6 +50,7 @@ const hasIdentifyingInformation = computed(() => identifyingInformation.length >
         type="active"
         :rows="[]"
         :propertyName="i18n.t('component.resource.detail.metadata.labelsAndAnnotations')"
+        :propertyNameInSentence="i18n.t('component.resource.detail.metadata.labelsAndAnnotationsInSentence', undefined, true)"
         @show-configuration="(returnFocusSelector: string, defaultTab: string) => emit('show-configuration', returnFocusSelector, defaultTab)"
       />
     </div>

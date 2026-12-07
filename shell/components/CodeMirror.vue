@@ -197,6 +197,9 @@ export default defineComponent({
       const translations: [string, string, Record<string, string>?][] = [
         ['Fold line', 'codeMirror.foldLine'],
         ['Unfold line', 'codeMirror.unfoldLine'],
+        // The placeholder that stands in for folded lines
+        ['folded code', 'codeMirror.foldedCode'],
+        ['unfold', 'codeMirror.unfold'],
         ['Press Escape, then Tab to leave the editor', 'codeMirror.leaveEditor'],
         // The search panel opened with Mod-F
         ['Find', 'codeMirror.search.find'],

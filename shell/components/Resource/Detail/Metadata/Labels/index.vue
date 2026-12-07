@@ -25,6 +25,7 @@ const i18n = useI18n(store);
 <template>
   <KeyValue
     :propertyName="i18n.t('component.resource.detail.metadata.labels.title')"
+    :propertyNameInSentence="i18n.t('component.resource.detail.metadata.labels.inSentence', undefined, true)"
     :rows="labels"
     type="active"
     @show-configuration="(returnFocusSelector: string) => emit('show-configuration', returnFocusSelector, 'labels-and-annotations')"

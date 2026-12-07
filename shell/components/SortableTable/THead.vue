@@ -158,6 +158,10 @@ export default {
   },
 
   methods: {
+    subLabelFor(col) {
+      return col.subLabelKey ? this.t(col.subLabelKey, undefined, true) : col.subLabel;
+    },
+
     changeSort(e, col) {
       if ( !col.sort ) {
         return;
@@ -291,10 +295,10 @@ export default {
               :class="{ 'sr-only': col.labelVisuallyHidden }"
             />
             <span
-              v-if="col.subLabel"
+              v-if="col.subLabelKey || col.subLabel"
               class="text-muted text-no-break"
             >
-              {{ col.subLabel }}
+              {{ subLabelFor(col) }}
             </span>
           </div>
           <div

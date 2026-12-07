@@ -14,6 +14,7 @@ describe('component: Metadata/Labels', () => {
     const keyValue = wrapper.getComponent<any>('key-value-stub');
 
     expect(keyValue.props('propertyName')).toStrictEqual('component.resource.detail.metadata.labels.title');
+    expect(keyValue.props('propertyNameInSentence')).toStrictEqual('component.resource.detail.metadata.labels.inSentence');
     expect(keyValue.props('rows')).toStrictEqual(labels);
   });
 });

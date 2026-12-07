@@ -255,6 +255,9 @@ export default {
     isDefaultProtip() {
       return this.protip === DEFAULT_PROTIP;
     },
+    protipText() {
+      return this.isDefaultProtip ? this.t('arrayList.protip') : this.protip;
+    },
     showProtip() {
       if (this.protip && !this.isDefaultProtip) {
         return true;
@@ -343,7 +346,7 @@ export default {
           >*</span>
           <i
             v-if="showProtip"
-            v-clean-tooltip="{content: protip, triggers: ['hover', 'touch', 'focus'] }"
+            v-clean-tooltip="{content: protipText, triggers: ['hover', 'touch', 'focus'] }"
             class="icon icon-info"
             tabindex="0"
           />

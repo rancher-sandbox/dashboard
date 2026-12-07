@@ -169,6 +169,8 @@ describe('component: CodeMirror.vue', () => {
     it.each([
       ['Fold line', '%codeMirror.foldLine%'],
       ['Unfold line', '%codeMirror.unfoldLine%'],
+      ['folded code', '%codeMirror.foldedCode%'],
+      ['unfold', '%codeMirror.unfold%'],
       ['Press Escape, then Tab to leave the editor', '%codeMirror.leaveEditor%'],
       ['Find', '%codeMirror.search.find%'],
       ['next', '%codeMirror.search.next%'],

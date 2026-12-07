@@ -72,6 +72,7 @@ describe('component: Metadata/index', () => {
 
     expect(keyValueComponent.props('rows')).toStrictEqual([]);
     expect(keyValueComponent.props('propertyName')).toStrictEqual('component.resource.detail.metadata.labelsAndAnnotations');
+    expect(keyValueComponent.props('propertyNameInSentence')).toStrictEqual('component.resource.detail.metadata.labelsAndAnnotationsInSentence');
   });
 
   it('should render labels and pass appropriate props and not render the empty message', async() => {

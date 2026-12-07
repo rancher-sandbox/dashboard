@@ -126,7 +126,7 @@ export default {
       let label = diff.label;
 
       if ( diff.diff === 0 ) {
-        label = 'Just now';
+        label = this.t('generic.justNow', undefined, true);
       } else {
         label += ` ${ prefix }${ this.t(diff.unitsKey, { count: diff.label }) }`;
         label = label.trim();

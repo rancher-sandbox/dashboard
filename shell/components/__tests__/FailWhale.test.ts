@@ -36,7 +36,7 @@ describe('component: FailWhale', () => {
       global: { stubs: { BrandImage: true } },
     });
 
-    expect(wrapper.find('h1').text()).toBe('Error');
+    expect(wrapper.find('h1').text()).toBe('generic.error');
   });
 
   it('renders an HTTP error title when the error has a status', () => {
@@ -45,7 +45,7 @@ describe('component: FailWhale', () => {
       global: { stubs: { BrandImage: true } },
     });
 
-    expect(wrapper.find('h1').text()).toContain('HTTP Error 404: Not Found');
+    expect(wrapper.find('h1').text()).toBe(`nav.failWhale.httpError-${ JSON.stringify({ status: 404, statusText: 'Not Found' }) }`);
   });
 
   it('renders the error message', () => {
@@ -71,7 +71,7 @@ describe('component: FailWhale', () => {
     const wrapper = createWrapper({ error: null });
 
     expect(wrapper.find('h2').exists()).toBe(false);
-    expect(wrapper.find('h1').text()).toBe('Error');
+    expect(wrapper.find('h1').text()).toBe('generic.error');
   });
 
   it('renders a suggestion when one is supplied', () => {

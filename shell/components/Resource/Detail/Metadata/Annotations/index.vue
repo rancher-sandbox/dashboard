@@ -23,6 +23,7 @@ const i18n = useI18n(store);
 <template>
   <KeyValue
     :propertyName="i18n.t('component.resource.detail.metadata.annotations.title')"
+    :propertyNameInSentence="i18n.t('component.resource.detail.metadata.annotations.inSentence', undefined, true)"
     :rows="annotations"
     type="active"
 

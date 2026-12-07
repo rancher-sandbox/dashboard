@@ -306,4 +306,20 @@ describe('the ArrayList', () => {
       expect(pathsAdd).not.toStrictEqual(otherAdd);
     });
   });
+
+  it.each([
+    ['the translated default', undefined, '%arrayList.protip%'],
+    ['a caller\'s own', 'Own tip', 'Own tip'],
+  ])('should show %s protip in the title tooltip', (_desc, protip, expected) => {
+    const tooltip = jest.fn();
+
+    mount(ArrayList, {
+      props: {
+        value: [], mode: _EDIT, title: 'Title', protip
+      },
+      global: { directives: { 'clean-tooltip': tooltip } },
+    });
+
+    expect(tooltip.mock.calls[0][1].value.content).toStrictEqual(expected);
+  });
 });

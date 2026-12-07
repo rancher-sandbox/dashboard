@@ -84,6 +84,28 @@ describe('component: Metadata/IdentifyingInformation', () => {
     expect(wrapper.find('.show-all').exists()).toBeTruthy();
   });
 
+  it.each([
+    ['propertyNameInSentence when given', 'in sentence', 'in sentence'],
+    ['propertyName lowercased otherwise', undefined, 'property_name'],
+  ])('should name the property in the show all button and no rows messaging with %s', (_desc, propertyNameInSentence, expected) => {
+    const mountWith = (rowsProp: typeof rows) => mount(KeyValue, {
+      props: {
+        propertyName, propertyNameInSentence, rows: rowsProp, maxRows: 1, type: 'active'
+      },
+      global: {
+        stubs: {
+          'router-link': RouterLinkStub, 'clean-tooltip': true, KeyValueRow: true
+        },
+        provide: { store },
+        directives
+      }
+    });
+    const args = JSON.stringify({ propertyName: expected });
+
+    expect(mountWith([...rows, ...rows]).find('.show-all').text()).toStrictEqual(`component.resource.detail.metadata.keyValue.showAll-${ args }`);
+    expect(mountWith([]).find('.empty .no-rows').text()).toStrictEqual(`component.resource.detail.metadata.keyValue.noRows-${ args }`);
+  });
+
   it('should pass type down to KeyValueRow', async() => {
     const wrapper = mount(KeyValue, {
       props: {

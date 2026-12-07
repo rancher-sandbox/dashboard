@@ -14,6 +14,7 @@ describe('component: Metadata/Annotations', () => {
     const keyValue = wrapper.getComponent<any>('key-value-stub');
 
     expect(keyValue.props('propertyName')).toStrictEqual('component.resource.detail.metadata.annotations.title');
+    expect(keyValue.props('propertyNameInSentence')).toStrictEqual('component.resource.detail.metadata.annotations.inSentence');
     expect(keyValue.props('rows')).toStrictEqual(annotations);
   });
 });
