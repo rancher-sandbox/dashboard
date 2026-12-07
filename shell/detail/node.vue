@@ -127,10 +127,11 @@ export default {
     },
 
     infoTableRows() {
-      return Object.keys(this.value.status.nodeInfo)
-        .map((key) => ({
-          key:   this.t(`node.detail.tab.info.key.${ key }`),
-          value: this.value.status.nodeInfo[key]
+      return Object.entries(this.value.status.nodeInfo)
+        .map(([key, value]) => ({
+          // Kubernetes adds fields to nodeInfo, so show a field missing from en-us under its own name
+          key:   this.$store.getters['i18n/withFallback'](`node.detail.tab.info.key.${ key }`, key),
+          value: typeof value === 'boolean' ? this.t(value ? 'generic.yes' : 'generic.no', undefined, true) : value
         }));
     },
 
