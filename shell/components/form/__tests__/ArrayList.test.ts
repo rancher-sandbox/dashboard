@@ -306,4 +306,33 @@ describe('the ArrayList', () => {
       expect(pathsAdd).not.toStrictEqual(otherAdd);
     });
   });
+
+  it.each([
+    ['the translated default', undefined, '%arrayList.protip%'],
+    ['a caller\'s own', 'Own tip', 'Own tip'],
+  ])('should show %s protip in the title tooltip', (_desc, protip, expected) => {
+    const tooltip = jest.fn();
+
+    mount(ArrayList, {
+      props: {
+        value: [], mode: _EDIT, title: 'Title', protip
+      },
+      global: { directives: { 'clean-tooltip': tooltip }, mocks: { $store: { getters: { 'i18n/exists': () => true } } } },
+    });
+
+    expect(tooltip.mock.calls[0][1].value.content).toStrictEqual(expected);
+  });
+
+  it('should show the English default protip when the host lacks its translation', () => {
+    const tooltip = jest.fn();
+
+    mount(ArrayList, {
+      props: {
+        value: [], mode: _EDIT, title: 'Title'
+      },
+      global: { directives: { 'clean-tooltip': tooltip }, mocks: { $store: { getters: { 'i18n/exists': () => false } } } },
+    });
+
+    expect(tooltip.mock.calls[0][1].value.content).toStrictEqual('Tip: Paste lines into any list field for easy bulk entry');
+  });
 });

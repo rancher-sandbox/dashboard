@@ -5,7 +5,7 @@ import { createStore } from 'vuex';
 jest.mock('@shell/utils/clipboard', () => ({ copyTextToClipboard: jest.fn() }));
 
 describe('component: Metadata/index', () => {
-  const store = createStore({});
+  const store = createStore({ getters: { 'i18n/exists': () => () => true } });
   const stubs = ['IdentifyingInformation', 'KeyValue', 'Labels', 'Annotations'];
 
   const identifyingInformation = [{ label: 'zero' }];
@@ -72,6 +72,21 @@ describe('component: Metadata/index', () => {
 
     expect(keyValueComponent.props('rows')).toStrictEqual([]);
     expect(keyValueComponent.props('propertyName')).toStrictEqual('component.resource.detail.metadata.labelsAndAnnotations');
+    expect(keyValueComponent.props('propertyNameInSentence')).toStrictEqual('component.resource.detail.metadata.labelsAndAnnotationsInSentence');
+  });
+
+  it('should not pass an in-sentence name when the host lacks its translation', () => {
+    const wrapper = mount(Metadata, {
+      props: {
+        identifyingInformation,
+        labels:      [],
+        annotations: [],
+        resource:    {}
+      },
+      global: { provide: { store: createStore({ getters: { 'i18n/exists': () => () => false } }) }, stubs }
+    });
+
+    expect(wrapper.find('.labels-and-annotations-empty').getComponent<any>('key-value-stub').props('propertyNameInSentence')).toBeUndefined();
   });
 
   it('should render labels and pass appropriate props and not render the empty message', async() => {

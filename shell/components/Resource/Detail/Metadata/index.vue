@@ -28,6 +28,13 @@ const i18n = useI18n(store);
 
 const showBothEmpty = computed(() => labels.length === 0 && annotations.length === 0);
 const hasIdentifyingInformation = computed(() => identifyingInformation.length > 0);
+
+// An extension bundles this component but uses the host Rancher's translations, which can lack this key
+const propertyNameInSentence = computed(() => {
+  const exists = store.getters['i18n/exists'];
+
+  return typeof exists === 'function' && exists('component.resource.detail.metadata.labelsAndAnnotationsInSentence') ? i18n.t('component.resource.detail.metadata.labelsAndAnnotationsInSentence', undefined, true) : undefined;
+});
 </script>
 
 <template>
@@ -50,6 +57,7 @@ const hasIdentifyingInformation = computed(() => identifyingInformation.length >
         type="active"
         :rows="[]"
         :propertyName="i18n.t('component.resource.detail.metadata.labelsAndAnnotations')"
+        :propertyNameInSentence="propertyNameInSentence"
         @show-configuration="(returnFocusSelector: string, defaultTab: string) => emit('show-configuration', returnFocusSelector, defaultTab)"
       />
     </div>

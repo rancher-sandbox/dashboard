@@ -255,6 +255,16 @@ export default {
     isDefaultProtip() {
       return this.protip === DEFAULT_PROTIP;
     },
+    protipText() {
+      if (!this.isDefaultProtip) {
+        return this.protip;
+      }
+
+      // An extension bundles this component but uses the host Rancher's translations, which can lack this key
+      const exists = this.$store.getters['i18n/exists'];
+
+      return typeof exists === 'function' && exists('arrayList.protip') ? this.t('arrayList.protip') : DEFAULT_PROTIP;
+    },
     showProtip() {
       if (this.protip && !this.isDefaultProtip) {
         return true;
@@ -343,7 +353,7 @@ export default {
           >*</span>
           <i
             v-if="showProtip"
-            v-clean-tooltip="{content: protip, triggers: ['hover', 'touch', 'focus'] }"
+            v-clean-tooltip="{content: protipText, triggers: ['hover', 'touch', 'focus'] }"
             class="icon icon-info"
             tabindex="0"
           />

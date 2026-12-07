@@ -5,7 +5,7 @@ jest.mock('@shell/utils/clipboard', () => ({ copyTextToClipboard: jest.fn() }));
 
 describe('component: Metadata/IdentifyingInformation', () => {
   const propertyName = 'PROPERTY_NAME';
-  const store = createStore({});
+  const store = createStore({ getters: { 'i18n/exists': () => () => true } });
   const cleanTooltip = jest.fn();
   const directives = { 'clean-tooltip': cleanTooltip };
   const rows = [{ key: 'KEY', value: 'VALUE' }];
@@ -82,6 +82,45 @@ describe('component: Metadata/IdentifyingInformation', () => {
     });
 
     expect(wrapper.find('.show-all').exists()).toBeTruthy();
+  });
+
+  it.each([
+    ['propertyNameInSentence when given', 'in sentence', 'in sentence'],
+    ['propertyName lowercased otherwise', undefined, 'property_name'],
+  ])('should name the property in the show all button and no rows messaging with %s', (_desc, propertyNameInSentence, expected) => {
+    const mountWith = (rowsProp: typeof rows) => mount(KeyValue, {
+      props: {
+        propertyName, propertyNameInSentence, rows: rowsProp, maxRows: 1, type: 'active'
+      },
+      global: {
+        stubs: {
+          'router-link': RouterLinkStub, 'clean-tooltip': true, KeyValueRow: true
+        },
+        provide: { store },
+        directives
+      }
+    });
+    const args = JSON.stringify({ propertyName: expected });
+
+    expect(mountWith([...rows, ...rows]).find('.show-all').text()).toStrictEqual(`component.resource.detail.metadata.keyValue.showAll-${ args }`);
+    expect(mountWith([]).find('.empty .no-rows').text()).toStrictEqual(`component.resource.detail.metadata.keyValue.noRows-${ args }`);
+  });
+
+  it('should label the show all button in English when the host lacks its translation', () => {
+    const wrapper = mount(KeyValue, {
+      props: {
+        propertyName, rows: [...rows, ...rows], maxRows: 1, type: 'active'
+      },
+      global: {
+        stubs: {
+          'router-link': RouterLinkStub, 'clean-tooltip': true, KeyValueRow: true
+        },
+        provide: { store: createStore({ getters: { 'i18n/exists': () => () => false } }) },
+        directives
+      }
+    });
+
+    expect(wrapper.find('.show-all').text()).toStrictEqual('Show all property_name');
   });
 
   it('should pass type down to KeyValueRow', async() => {

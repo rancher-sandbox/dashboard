@@ -48,6 +48,14 @@ const props = defineProps({
 const store = useStore();
 const { t } = useI18n(store);
 
+const title = computed(() => {
+  if (props.error?.status) {
+    return t('nav.failWhale.httpError', { status: props.error.status, statusText: props.error.statusText }, true);
+  }
+
+  return t('generic.error', undefined, true);
+});
+
 const displayError = computed(() => {
   return props.error?.data ? props.error.data : stringify(props.error);
 });
@@ -74,11 +82,8 @@ const suggestionHtml = computed(() => {
         width="900"
         height="300"
       />
-      <h1 v-if="error && error.status">
-        HTTP Error {{ error.status }}: {{ error.statusText }}
-      </h1>
-      <h1 v-else>
-        Error
+      <h1>
+        {{ title }}
       </h1>
       <h2
         v-if="error"

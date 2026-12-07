@@ -126,7 +126,10 @@ export default {
       let label = diff.label;
 
       if ( diff.diff === 0 ) {
-        label = 'Just now';
+        // An extension bundles this component but uses the host Rancher's translations, which can lack this key
+        const exists = this.$store.getters['i18n/exists'];
+
+        label = typeof exists === 'function' && exists('generic.justNow') ? this.t('generic.justNow', undefined, true) : 'Just now';
       } else {
         label += ` ${ prefix }${ this.t(diff.unitsKey, { count: diff.label }) }`;
         label = label.trim();

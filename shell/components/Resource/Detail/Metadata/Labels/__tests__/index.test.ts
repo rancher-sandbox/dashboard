@@ -8,12 +8,22 @@ describe('component: Metadata/Labels', () => {
     const labels = [{ key: 'key', value: 'value' }];
     const wrapper = mount(Labels, {
       props:  { labels },
-      global: { provide: { store: createStore({}) }, stubs: { KeyValue: true } }
+      global: { provide: { store: createStore({ getters: { 'i18n/exists': () => () => true } }) }, stubs: { KeyValue: true } }
     });
 
     const keyValue = wrapper.getComponent<any>('key-value-stub');
 
     expect(keyValue.props('propertyName')).toStrictEqual('component.resource.detail.metadata.labels.title');
+    expect(keyValue.props('propertyNameInSentence')).toStrictEqual('component.resource.detail.metadata.labels.inSentence');
     expect(keyValue.props('rows')).toStrictEqual(labels);
+  });
+
+  it('should not pass an in-sentence name when the host lacks its translation', () => {
+    const wrapper = mount(Labels, {
+      props:  { labels: [] },
+      global: { provide: { store: createStore({ getters: { 'i18n/exists': () => () => false } }) }, stubs: { KeyValue: true } }
+    });
+
+    expect(wrapper.getComponent<any>('key-value-stub').props('propertyNameInSentence')).toBeUndefined();
   });
 });

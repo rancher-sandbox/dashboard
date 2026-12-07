@@ -166,6 +166,24 @@ describe('component: THead', () => {
     ]);
   });
 
+  it.each([
+    ['translate a sub-label key', { subLabelKey: 'landing.clusters.distro' }, '%landing.clusters.distro%'],
+    ['keep a sub-label given as text', { subLabel: 'Own text' }, 'Own text'],
+  ])('should %s', (_desc, sub, expected) => {
+    const wrapper = mountTHead({ columns: [{ ...NAME_COLUMN, ...sub }] });
+
+    expect(wrapper.find('th .content .text-muted').text()).toStrictEqual(expected);
+  });
+
+  it.each([
+    ['a sub-label key', { subLabelKey: 'landing.clusters.distro' }],
+    ['a sub-label given as text', { subLabel: 'Own text' }],
+  ])('should top-align the header row for a column with %s', (_desc, sub) => {
+    const wrapper = mountTHead({ columns: [{ ...NAME_COLUMN, ...sub }] });
+
+    expect(wrapper.find('tr').classes()).toContain('top-aligned');
+  });
+
   describe('select all checkbox', () => {
     it('should use the label provided by the parent table', () => {
       const wrapper = mountTHead({

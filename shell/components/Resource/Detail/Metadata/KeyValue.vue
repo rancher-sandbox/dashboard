@@ -14,6 +14,8 @@ export interface Row {
 
 export interface KeyValueProps {
     propertyName: string;
+    /** The property name as it reads mid-sentence; defaults to `propertyName` lowercased */
+    propertyNameInSentence?: string;
     rows: Row[];
     type: Type;
 
@@ -25,9 +27,13 @@ export interface KeyValueProps {
 <script setup lang="ts">
 const props = withDefaults(
   defineProps<KeyValueProps>(),
-  { maxRows: 4, onShowConfiguration: undefined }
+  {
+    maxRows: 4, onShowConfiguration: undefined, propertyNameInSentence: undefined
+  }
 );
-const { propertyName, rows, maxRows } = toRefs(props);
+const {
+  propertyName, propertyNameInSentence, rows, maxRows
+} = toRefs(props);
 
 const store = useStore();
 const i18n = useI18n(store);
@@ -36,10 +42,15 @@ const emit = defineEmits(['show-configuration']);
 // Account for the show all button
 const visibleRowsLength = computed(() => (rows.value.length > maxRows.value ? maxRows.value - 1 : rows.value.length));
 const visibleRows = computed(() => rows.value.slice(0, visibleRowsLength.value));
-const lowercasePropertyName = computed(() => propertyName.value.toLowerCase());
+const inSentencePropertyName = computed(() => propertyNameInSentence.value ?? propertyName.value.toLowerCase());
 
 const showShowAllButton = computed(() => rows.value.length > maxRows.value);
-const showAllLabel = computed(() => `Show all ${ lowercasePropertyName.value }`);
+const showAllLabel = computed(() => {
+  // An extension bundles this component but uses the host Rancher's translations, which can lack this key
+  const exists = store.getters['i18n/exists'];
+
+  return typeof exists === 'function' && exists('component.resource.detail.metadata.keyValue.showAll') ? i18n.t('component.resource.detail.metadata.keyValue.showAll', { propertyName: inSentencePropertyName.value }, true) : `Show all ${ inSentencePropertyName.value }`;
+});
 
 const displayValue = (row: Row) => `${ row.key }: ${ row.value }`;
 const showConfigurationEmptyDataTestId = computed(() => `empty-show-configuration_${ propertyName.value.replaceAll(' ', '').toLowerCase() }`);
@@ -59,7 +70,7 @@ const showConfigurationMoreFocusSelector = computed(() => `[data-testid="${ show
       class="empty mmt-2 text-deemphasized"
     >
       <div class="no-rows">
-        {{ i18n.t('component.resource.detail.metadata.keyValue.noRows', {propertyName: lowercasePropertyName}) }}
+        {{ i18n.t('component.resource.detail.metadata.keyValue.noRows', {propertyName: inSentencePropertyName}, true) }}
       </div>
       <div class="show-configuration mmt-1">
         <a

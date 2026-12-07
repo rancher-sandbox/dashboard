@@ -56,6 +56,7 @@ generic:
     always: Always
     ifNotPresent: IfNotPresent
     never: Never
+  justNow: Just now
   keys:
     alt: Alt
     command: Command
@@ -367,6 +368,7 @@ nav:
       label: Open notification center
   failWhale:
     authMiddleware: Auth Middleware
+    httpError: 'HTTP Error {status}: {statusText}'
     clusterNotFound: Cluster { clusterId } not found
     productNotFound: Product { productNotFound } not found
     resourceNotFound: Resource type { resource } not found
@@ -3171,6 +3173,8 @@ codeMirror:
   leaveEditor: Press Escape, then Tab to leave the editor
   foldLine: Fold line
   unfoldLine: Unfold line
+  foldedCode: folded code
+  unfold: unfold
   search:
     find: Find
     next: Next
@@ -9690,6 +9694,9 @@ workloadPorts:
 podAffinity:
   addLabel: Add Pod Selector
 
+arrayList:
+  protip: 'Tip: Paste lines into any list field for easy bulk entry'
+
 keyValue:
   keyPlaceholder: e.g. foo
   valuePlaceholder: e.g. bar
@@ -10279,6 +10286,7 @@ component:
           showConfiguration: Show the entire configuration of { resource }
       metadata:
         labelsAndAnnotations: Labels and Annotations
+        labelsAndAnnotationsInSentence: labels and annotations
         identifyingInformation:
           namespace: Namespace
           project: Project
@@ -10295,10 +10303,13 @@ component:
           workspace: Workspace
         annotations:
           title: Annotations
+          inSentence: annotations
         labels:
           title: Labels
+          inSentence: labels
         keyValue:
           noRows: There are no {propertyName} configured on this resource.
+          showAll: Show all {propertyName}
           showConfiguration: Show Configuration
           ariaLabel:
             showPreview: Show Preview

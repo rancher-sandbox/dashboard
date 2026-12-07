@@ -7,7 +7,7 @@ const defaultMock = {
     getters: {
       'prefs/get':   jest.fn(),
       'i18n/t':      ( unitKey: string, { count }: any) => unitKey.split('.')[1] + (count > 1 ? 's' : ''),
-      'i18n/exists': () => false,
+      'i18n/exists': (key: string) => key === 'generic.justNow',
 
     }
   },
@@ -38,7 +38,16 @@ describe('component: LiveDate', () => {
 
     const element = wrapper.find('span');
 
-    expect(element.text()).toContain('Just now');
+    expect(element.text()).toContain('%generic.justNow%');
+  });
+
+  it('should say just now in English when the host lacks its translation', async() => {
+    const wrapper = await mount(LiveDate, {
+      props:  { value: dayjs().toString() },
+      global: { mocks: { $store: { getters: { ...defaultMock.$store.getters, 'i18n/exists': () => false } } } }
+    });
+
+    expect(wrapper.find('span').text()).toStrictEqual('Just now');
   });
 
   it('should display difference between value and current time', async() => {
@@ -61,7 +70,7 @@ describe('component: LiveDate', () => {
 
     let element = wrapper.find('span');
 
-    expect(element.text()).toContain('Just now');
+    expect(element.text()).toContain('%generic.justNow%');
     await wrapper.vm.liveUpdate(Date.now() + 1000);
 
     element = wrapper.find('span');
