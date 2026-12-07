@@ -37,6 +37,7 @@ describe('view: node detail', () => {
     ramUsage:           4000,
     podAllocatable:     110,
     podReserved:        5,
+    hasPodRequests:     true,
     isPidPressureOk:    true,
     isDiskPressureOk:   true,
     isMemoryPressureOk: true,
@@ -96,6 +97,25 @@ describe('view: node detail', () => {
 
     expect(gauge.props('used')).toBeNull();
     expect(gauge.props('reserved')).not.toBeNull();
+  });
+
+  it('should not show the pods of a node without the pod-requests annotation', () => {
+    const wrapper = createWrapper({ hasPodRequests: false });
+
+    expect(wrapper.findAllComponents(HardwareResourceGauge).map((gauge) => gauge.props('name'))).toStrictEqual([
+      '%node.detail.glance.consumptionGauge.cpu%',
+      '%node.detail.glance.consumptionGauge.memory%',
+    ]);
+  });
+
+  it.each([
+    'consumptionGauge.cpu',
+    'consumptionGauge.memory',
+  ])('should not show the reserved %s of a node without the pod-requests annotation, but still the used', (resourceKey) => {
+    const gauge = findGauge(createWrapper({ hasPodRequests: false }), resourceKey);
+
+    expect(gauge.props('reserved')).toBeNull();
+    expect(gauge.props('used')).not.toBeNull();
   });
 
   it.each([

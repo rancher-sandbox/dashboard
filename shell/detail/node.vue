@@ -234,19 +234,20 @@ export default {
       <!-- The same cards as the cluster dashboard: reserved is what pods request out of the allocatable, used is the usage of the whole node out of its capacity -->
       <HardwareResourceGauge
         :name="t('node.detail.glance.consumptionGauge.cpu')"
-        :reserved="cpuReserved"
+        :reserved="value.hasPodRequests ? cpuReserved : null"
         :used="cpuUsed"
         :used-tooltip="t('clusterIndexPage.hardwareResourceGauge.usedTooltip')"
         :reserved-tooltip="t('clusterIndexPage.hardwareResourceGauge.reservedTooltip')"
       />
       <HardwareResourceGauge
         :name="t('node.detail.glance.consumptionGauge.memory')"
-        :reserved="ramReserved"
+        :reserved="value.hasPodRequests ? ramReserved : null"
         :used="ramUsed"
         :used-tooltip="t('clusterIndexPage.hardwareResourceGauge.usedTooltip')"
         :reserved-tooltip="t('clusterIndexPage.hardwareResourceGauge.reservedTooltip')"
       />
       <HardwareResourceGauge
+        v-if="value.hasPodRequests"
         :name="t('node.detail.glance.consumptionGauge.pods')"
         :used="podsUsed"
       />
