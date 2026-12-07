@@ -96,6 +96,7 @@ describe('a standalone product\'s table, eg Harvester', () => {
     state:   store.state,
   });
   const HARVESTER = { productNameKey: 'harvester.productLabel' };
+  const RANCHER_DESKTOP = { productNameKey: 'rancher-desktop.label', tableViews: true };
 
   describe('resourceTable', () => {
     const { showTableViews, inExtension } = ResourceTableViews.computed;
@@ -122,6 +123,10 @@ describe('a standalone product\'s table, eg Harvester', () => {
     it('should still have table views in Rancher, which is not a single product', () => {
       expect(showTableViews.call(table(false))).toBe(true);
     });
+
+    it('should have table views when the product asks for them', () => {
+      expect(showTableViews.call(table(RANCHER_DESKTOP))).toBe(true);
+    });
   });
 
   describe('sortableTable', () => {
@@ -135,6 +140,10 @@ describe('a standalone product\'s table, eg Harvester', () => {
       expect(useTableViewsLayout.call(table(HARVESTER))).toBe(false);
       expect(useTableViewsLayout.call(table(HARVESTER, true))).toBe(true);
       expect(useTableViewsLayout.call(table(false))).toBe(true);
+    });
+
+    it('should take the table views masthead when the product asks for table views', () => {
+      expect(useTableViewsLayout.call(table(RANCHER_DESKTOP))).toBe(true);
     });
   });
 });
