@@ -80,7 +80,19 @@ describe('isExtensionTable', () => {
 
   it('should count a table in a standalone product, which builds an extension\'s package into the app', () => {
     expect(isExtensionTable({
-      providedShell: TABLE_VIEWS_SHELL, route: route(), extensions, singleProduct: true
+      providedShell: TABLE_VIEWS_SHELL, route: route(), extensions, singleProduct: { productNameKey: 'harvester.productLabel' }
+    })).toBe(true);
+  });
+
+  it('should not count a table on a dashboard page in a standalone product that asks for table views', () => {
+    expect(isExtensionTable({
+      providedShell: TABLE_VIEWS_SHELL, route: route(), extensions, singleProduct: { tableViews: true }
+    })).toBe(false);
+  });
+
+  it('should count the dashboard\'s own table on a page an extension added, even in a standalone product that asks for table views', () => {
+    expect(isExtensionTable({
+      providedShell: TABLE_VIEWS_SHELL, route: route('virtual-clusters'), extensions, singleProduct: { tableViews: true }
     })).toBe(true);
   });
 

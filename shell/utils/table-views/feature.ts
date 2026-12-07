@@ -41,8 +41,8 @@ export interface ExtensionContext {
   providedShell?: object | null;
   route?: Record<string, any> | null;
   extensions?: { getPlugins?: () => Record<string, ExtensionPlugin> } | null;
-  /** The app runs as a standalone product (the `isSingleProduct` getter), eg Harvester */
-  singleProduct?: boolean;
+  /** The `isSingleProduct` getter: a standalone product's config, eg Harvester's, or false in Rancher */
+  singleProduct?: { tableViews?: boolean, [key: string]: unknown } | false | null;
 }
 
 /**
@@ -54,12 +54,14 @@ export interface ExtensionContext {
  * own, which would take the table views off the dashboard's pages there too
  *
  * A standalone product, eg Harvester, builds an extension's package into the app, so its tables count
- * as the extension's: they can still ask for table views, table by table
+ * as the extension's: they can still ask for table views, table by table. The dashboard's own lists
+ * never ask, so a standalone product that shows them, eg Rancher Desktop, can set `tableViews: true`
+ * in its config instead. Its tables then count as they would in Rancher
  */
 export function isExtensionTable({
   providedShell, route, extensions, singleProduct
 }: ExtensionContext): boolean {
-  if (singleProduct) {
+  if (singleProduct && !singleProduct.tableViews) {
     return true;
   }
 

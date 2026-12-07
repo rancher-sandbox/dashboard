@@ -429,7 +429,7 @@ export default {
         providedShell: this.providedTableViewsShell,
         route:         this.$route,
         extensions:    this.$store?.state?.$extension,
-        singleProduct: !!this.$store?.getters?.['isSingleProduct'],
+        singleProduct: this.$store?.getters?.['isSingleProduct'],
       });
     },
 
