@@ -1,7 +1,16 @@
 import { mount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import ClusterPinControl from '@shell/components/ClusterPinControl.vue';
-import { isMac } from '@shell/utils/platform';
+
+let mockIsMac = false;
+
+jest.mock('@shell/utils/platform', () => ({
+  ...jest.requireActual('@shell/utils/platform'),
+  get isMac() {
+    return mockIsMac;
+  },
+}));
+jest.mock('@shell/composables/useI18n', () => ({ useI18n: () => ({ t: (key: string) => `%${ key }%` }) }));
 
 describe('component: ClusterPinControl', () => {
   const PIN_SELECTOR = '.cluster-pin';
@@ -54,8 +63,20 @@ describe('component: ClusterPinControl', () => {
     const vm = mountControl(cluster()).vm as any;
 
     expect(vm.shortcutKeys).toStrictEqual({ windows: ['alt', 'p'], mac: ['meta', 'shift', 'p'] });
-    expect(vm.shortcut).toBe(isMac ? '⌘-Shift-P' : 'Alt-P');
-    expect(vm.ariaShortcut).toBe(isMac ? 'Meta+Shift+P' : 'Alt+P');
+    expect(vm.ariaShortcut).toBe('Alt+P');
+  });
+
+  it.each([
+    [false, '%generic.keys.alt%-P'],
+    [true, '⌘-%generic.keys.shift%-P'],
+  ])('translates the key names of the shortcut (Mac: %s)', (isMac, expected) => {
+    mockIsMac = isMac;
+
+    try {
+      expect((mountControl(cluster()).vm as any).shortcut).toBe(expected);
+    } finally {
+      mockIsMac = false;
+    }
   });
 
   describe('the pin shortcut', () => {

@@ -163,11 +163,11 @@ let flashFrame = 0;
 let tabScrollFrame = 0;
 
 const shortcuts = computed(() => {
-  const modifier = isMac ? '⌘' : 'Ctrl';
+  const modifier = isMac ? '⌘' : t('generic.keys.ctrl', undefined, true);
 
   return {
     save:      shortcutLabel([modifier, 'S']),
-    saveAsNew: shortcutLabel([modifier, 'Shift', 'S']),
+    saveAsNew: shortcutLabel([modifier, t('generic.keys.shift', undefined, true), 'S']),
     duplicate: shortcutLabel([modifier, 'D']),
   };
 });

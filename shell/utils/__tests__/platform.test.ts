@@ -1,5 +1,6 @@
 import {
   alternateKey,
+  alternateKeyLabel,
   isAlternate,
   isMore,
   isRange,
@@ -86,6 +87,26 @@ describe('platform utils', () => {
   describe('version', () => {
     it('returns null when userAgent does not contain a Version/ segment', () => {
       expect(version()).toBeNull();
+    });
+  });
+
+  describe('alternateKeyLabel', () => {
+    const t = (key: string, _args: object, raw: boolean) => `%${ key }%${ raw ? ' raw' : '' }`;
+
+    it('translates the Control key name off a Mac', () => {
+      expect(alternateKeyLabel(t)).toStrictEqual('%generic.keys.control% raw');
+    });
+
+    it('translates the Command key name on a Mac', () => {
+      jest.spyOn(window.navigator, 'platform', 'get').mockReturnValue('MacIntel');
+
+      try {
+        jest.isolateModules(() => {
+          expect(jest.requireActual('@shell/utils/platform').alternateKeyLabel(t)).toStrictEqual('%generic.keys.command% raw');
+        });
+      } finally {
+        jest.restoreAllMocks();
+      }
     });
   });
 });

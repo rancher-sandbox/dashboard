@@ -259,7 +259,7 @@ export default {
     // the tooltip; `switcherKeyShortcut` is the spelled-out form `aria-keyshortcuts` expects, because
     // "⌘J" does not read out sensibly.
     switcherShortcutLabel() {
-      return shortcutLabel(isMac ? ['⌘', 'J'] : ['Ctrl', 'J']);
+      return shortcutLabel(isMac ? ['⌘', 'J'] : [this.t('generic.keys.ctrl', undefined, true), 'J']);
     },
 
     switcherShortcutKeys() {

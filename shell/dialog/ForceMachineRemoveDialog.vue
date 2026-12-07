@@ -1,7 +1,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import { exceptionToErrorsArray } from '@shell/utils/error';
-import { alternateLabel } from '@shell/utils/platform';
+import { alternateKeyLabel } from '@shell/utils/platform';
 import AsyncButton from '@shell/components/AsyncButton';
 import { Banner } from '@components/Banner';
 import { Card } from '@components/Card';
@@ -44,7 +44,7 @@ export default {
     },
 
     protip() {
-      return this.t('promptRemove.protip', { alternateLabel });
+      return this.t('promptRemove.protip', { alternateLabel: alternateKeyLabel(this.t) });
     },
   },
 

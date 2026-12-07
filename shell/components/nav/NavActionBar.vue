@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
 });
 
 const shortcutKeys = { windows: ['ctrl', 'k'], mac: ['meta', 'k'] };
-const shortcutHint = shortcutLabel(isMac ? ['⌘', 'K'] : ['Ctrl', 'K']);
+const shortcutHint = computed(() => shortcutLabel(isMac ? ['⌘', 'K'] : [t('generic.keys.ctrl', undefined, true), 'K']));
 
 /**
  * The route a node navigates to: its own, or (for a group) the first descendant

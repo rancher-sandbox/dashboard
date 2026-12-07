@@ -97,7 +97,7 @@ const announce = async(message: string) => {
   announcement.value = message;
 };
 
-const moveKeysHint = computed(() => t('tableViews.columns.moveKeys', { modifier: isMac ? 'Option' : 'Alt' }));
+const moveKeysHint = computed(() => t('tableViews.columns.moveKeys', { modifier: t(isMac ? 'generic.keys.option' : 'generic.keys.alt', undefined, true) }));
 
 /** Held back while the box has the caret, so `state:` isn't reported halfway through `state:active` */
 const shownProblems = computed(() => (queryFocused.value ? [] : validateQuery(props.view.query, props.fields)));

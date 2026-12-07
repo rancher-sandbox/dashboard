@@ -9,6 +9,14 @@ export const alternateKey = (isMac ? 'metaKey' : 'ctrlKey');
 export const alternateLabel = (isMac ? 'Command' : 'Control');
 
 /**
+ * `alternateLabel` in the user's language. Unescaped, because the caller puts it into another translation,
+ * and that `t` call escapes the whole sentence.
+ */
+export function alternateKeyLabel(t) {
+  return t(isMac ? 'generic.keys.command' : 'generic.keys.control', undefined, true);
+}
+
+/**
  * A keyboard shortcut as a user READS it, the keys hyphenated: `⌘-Shift-P` rather than `⌘⇧P`, which arrives as
  * one unfamiliar word and has to be picked apart before it can be followed.
  *

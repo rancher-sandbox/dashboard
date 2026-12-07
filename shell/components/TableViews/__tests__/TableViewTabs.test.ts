@@ -9,6 +9,15 @@ import type { TableViewSaved, TableViewState } from '@shell/types/table-views';
 import { decodeSharedViews } from '@shell/utils/table-views/share';
 import type { SharedTableView } from '@shell/utils/table-views/share';
 
+let mockIsMac = false;
+
+jest.mock('@shell/utils/platform', () => ({
+  ...jest.requireActual('@shell/utils/platform'),
+  get isMac() {
+    return mockIsMac;
+  },
+}));
+
 const EMPTY: TableViewState = {
   query: '', columns: null, labelColumns: [], groupBy: null
 };
@@ -128,6 +137,33 @@ describe('TableViewTabs', () => {
     it('should select the All tab when the list did not open on a saved view', () => {
       expect(internals(createWrapper()).selectedViewId).toBeNull();
     });
+  });
+
+  it.each([
+    [false, {
+      save: 'generic.keys.ctrl-S', saveAsNew: 'generic.keys.ctrl-generic.keys.shift-S', duplicate: 'generic.keys.ctrl-D'
+    }],
+    [true, {
+      save: '⌘-S', saveAsNew: '⌘-generic.keys.shift-S', duplicate: '⌘-D'
+    }],
+  ])('should translate the key names of the menu shortcuts (Mac: %s)', (isMac, expected) => {
+    mockIsMac = isMac;
+
+    try {
+      const store = createStore({
+        getters: { 'prefs/get': () => () => undefined },
+        actions: { 'prefs/set': jest.fn() },
+      });
+      const wrapper = mount(TableViewTabs, {
+        props:   { view: { ...EMPTY }, resourceType: 'test' },
+        global:  { plugins: [store] },
+        shallow: true,
+      });
+
+      expect((wrapper.vm as any).shortcuts).toStrictEqual(expected);
+    } finally {
+      mockIsMac = false;
+    }
   });
 
   describe('exporting a tab from its own menu', () => {

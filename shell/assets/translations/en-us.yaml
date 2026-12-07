@@ -56,6 +56,13 @@ generic:
     always: Always
     ifNotPresent: IfNotPresent
     never: Never
+  keys:
+    alt: Alt
+    command: Command
+    control: Control
+    ctrl: Ctrl
+    option: Option
+    shift: Shift
   labels: Labels
   labelsAndAnnotations: Labels & Annotations
   podSecurityAdmission: Pod Security Admission
