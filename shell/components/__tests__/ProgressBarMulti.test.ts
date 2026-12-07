@@ -1,20 +1,10 @@
 import { shallowMount } from '@vue/test-utils';
 import ProgressBarMulti from '@shell/components/ProgressBarMulti.vue';
-import { stringFor } from '@shell/plugins/i18n';
-import { getters, state } from '@shell/store/i18n';
+import { t } from '@shell/plugins/__tests__/utils/i18n';
 
-// Jest cannot import YAML, so parse the real file: a wrong key or a broken ICU message must fail here.
-jest.mock('@shell/assets/translations/en-us.yaml', () => {
-  const { readFileSync } = jest.requireActual('fs');
-  const { resolve } = jest.requireActual('path');
-  const { load } = jest.requireActual('js-yaml');
-
-  return load(readFileSync(resolve(__dirname, '../../assets/translations/en-us.yaml'), 'utf8'));
-});
+jest.mock('@shell/assets/translations/en-us.yaml', () => jest.requireActual('@shell/plugins/__tests__/utils/en-us').enUs);
 
 describe('component: ProgressBarMulti', () => {
-  const store = { getters: { 'i18n/t': getters.t({ ...state(), selected: 'en-us' }) } };
-  const t = (key: string, args: object, raw: boolean) => stringFor(store as any, key, args, raw);
   const mountBar = (values: object[]) => shallowMount(ProgressBarMulti, {
     props:  { values },
     global: { mocks: { t }, directives: { 'trim-whitespace': (id: any) => id } },

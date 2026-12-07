@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useStore } from 'vuex';
+import { useI18n } from '@shell/composables/useI18n';
 import RcCounterBadge from '@components/Pill/RcCounterBadge';
 import Card from '@shell/components/Resource/Detail/Card/index.vue';
 import VerticalGap from '@shell/components/Resource/Detail/Card/VerticalGap.vue';
@@ -21,6 +24,13 @@ const props = defineProps<StatusSummaryCardProps>();
 defineSlots<{ empty?:() => unknown }>();
 
 const router = useRouter();
+const { t } = useI18n(useStore());
+
+const cardAriaLabel = computed(() => t('component.resource.detail.card.statusSummaryCard.ariaLabel.card', { title: props.title, total: props.total }, true));
+
+function rowAriaLabel(row: StatusSummaryCardProps['rows'][number]): string {
+  return t('component.resource.detail.card.statusSummaryCard.ariaLabel.row', { count: row.count, label: row.label }, true);
+}
 
 // Let text selection and inner links work, but treat a plain click anywhere on the card as "open
 // the list".
@@ -47,7 +57,7 @@ function handleClick(e: MouseEvent | KeyboardEvent): void {
     data-testid="status-summary-card"
     role="group"
     :tabindex="to ? 0 : undefined"
-    :aria-label="`${ title }: ${ total } total`"
+    :aria-label="cardAriaLabel"
     @click="handleClick"
     @keyup.enter="handleClick"
   >
@@ -85,7 +95,7 @@ function handleClick(e: MouseEvent | KeyboardEvent): void {
         <RcCounterBadge
           :count="row.count"
           type="inactive"
-          :aria-label="`${ row.count } ${ row.label }`"
+          :aria-label="rowAriaLabel(row)"
         />
       </li>
     </ul>
