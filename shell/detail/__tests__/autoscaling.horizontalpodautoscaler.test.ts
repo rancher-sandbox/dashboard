@@ -17,10 +17,11 @@ describe('view: autoscaling.horizontalpodautoscaler', () => {
             { name: 'Count', field: '' }]
         }
       }),
-      'current_store/all': jest.fn(),
-      workspace:           jest.fn(),
-      'i18n/exists':       jest.fn(),
-      'management/byId':   jest.fn()
+      'current_store/all':          jest.fn(),
+      workspace:                    jest.fn(),
+      'i18n/exists':                jest.fn(),
+      'management/byId':            jest.fn(),
+      'resource-fetch/refreshFlag': false
     },
   };
 
@@ -149,8 +150,8 @@ describe('view: autoscaling.horizontalpodautoscaler', () => {
         const metricValue = metricsValue.find((f) => f.resource.name === name)?.resource;
 
         // Current Metrics
-        const averageUtilization = wrapper.get(`[data-testid="current-metrics-Average Utilization-${ name }"]`);
-        const averageValue = wrapper.get(`[data-testid="current-metrics-Average Value-${ name }"]`);
+        const averageUtilization = wrapper.get(`[data-testid="current-metrics-averageUtilization-${ name }"]`);
+        const averageValue = wrapper.get(`[data-testid="current-metrics-averageValue-${ name }"]`);
         const currentResource = currentMetrics.find((f) => f.resource.name === name)?.resource.current;
 
         // Resource metrics
@@ -182,7 +183,7 @@ describe('view: autoscaling.horizontalpodautoscaler', () => {
         const metricValue = metric[metricType];
 
         // Current Metrics
-        const averageValue = wrapper.get(`[data-testid="current-metrics-Average Value-${ name }"]`);
+        const averageValue = wrapper.get(`[data-testid="current-metrics-averageValue-${ name }"]`);
         const currentMatch = currentMetrics.find((f) => f[metricType]?.metric.name === name);
         const currentValue = currentMatch?.[metricType]?.current;
 
@@ -192,6 +193,51 @@ describe('view: autoscaling.horizontalpodautoscaler', () => {
         // Current Metrics
         expect(averageValue.element.textContent).toBe(`${ currentValue?.averageValue }`);
       });
+    });
+  });
+
+  describe('with a target of each type and a current value in each field:', () => {
+    const external = (name: string, type: string) => ({ external: { metric: { name }, target: { type } }, type: 'External' });
+    const wrapper = mount(HorizontalPodAutoScaler, {
+      props: {
+        value: {
+          status: {
+            currentMetrics: [{
+              external: {
+                metric:  { name: 'm1' },
+                current: {
+                  averageUtilization: 1, averageValue: 2, value: 3, someNewField: 4
+                }
+              },
+              type: 'External'
+            }]
+          },
+          spec: { metrics: [external('m1', 'Utilization'), external('m2', 'AverageValue'), external('m3', 'Value'), external('m4', 'SomeNewType')] }
+        }
+      },
+      global: { mocks, stubs },
+    });
+
+    it('should name each target type as the edit form does, and an unknown one by its type', () => {
+      const targetName = (name: string) => wrapper.get(`[data-testid="metric-target-name-${ name }"]`).text();
+
+      expect(['m1', 'm2', 'm3', 'm4'].map(targetName)).toStrictEqual([
+        '%hpa.metricTarget.utilization.label%',
+        '%hpa.metricTarget.averageVal.label%',
+        '%hpa.metricTarget.value.label%',
+        'SomeNewType',
+      ]);
+    });
+
+    it('should name each current value as the edit form does, and an unknown one by its field name', () => {
+      const label = (field: string) => wrapper.get(`[data-testid="current-metrics-${ field }-m1"]`).element.previousElementSibling?.textContent?.trim();
+
+      expect(['averageUtilization', 'averageValue', 'value', 'someNewField'].map(label)).toStrictEqual([
+        '%hpa.metricTarget.utilization.label%:',
+        '%hpa.metricTarget.averageVal.label%:',
+        '%hpa.metricTarget.value.label%:',
+        'Some New Field:',
+      ]);
     });
   });
 });

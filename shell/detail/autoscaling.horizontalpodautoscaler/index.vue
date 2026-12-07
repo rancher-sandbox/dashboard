@@ -9,6 +9,19 @@ import startCase from 'lodash/startCase';
 import { findBy } from '@shell/utils/array';
 import { get } from '@shell/utils/object';
 
+// Labels for the MetricTarget and MetricValueStatus fields, with the same keys
+// as metric-target.vue in the edit form
+const METRIC_FIELD_LABEL_KEYS = {
+  averageUtilization: 'hpa.metricTarget.utilization.label',
+  averageValue:       'hpa.metricTarget.averageVal.label',
+  value:              'hpa.metricTarget.value.label',
+};
+
+// The MetricTarget field that holds the target value for a target type
+function targetField(targetType) {
+  return targetType === 'Utilization' ? 'averageUtilization' : camelCase(targetType);
+}
+
 export default {
   emits: ['input'],
 
@@ -62,7 +75,8 @@ export default {
         if (current) {
           keys(current).forEach((k) => {
             currentMetricsKVs.push({
-              targetName:  startCase(k),
+              field:       k,
+              targetName:  this.metricFieldLabel(k, startCase(k)),
               targetValue: current[k],
             });
           });
@@ -71,7 +85,7 @@ export default {
         const out = {
           metricName:    metricValue?.metric?.name ?? null,
           metricSource:  metric.type,
-          targetName:    targetType ?? null,
+          targetName:    targetType ? this.metricFieldLabel(targetField(targetType), targetType) : null,
           targetValue:   null,
           subRowContent: {
             objectApiVersion: metricValue?.describedObject?.apiVersion ?? null,
@@ -83,15 +97,20 @@ export default {
         };
 
         if (targetType) {
-          if (targetType === 'Utilization') {
-            out.targetValue = metricValue.target.averageUtilization;
-          } else {
-            out.targetValue = get(metricValue.target, camelCase(targetType));
-          }
+          out.targetValue = get(metricValue.target, targetField(targetType));
         }
 
         return out;
       });
+    },
+  },
+
+  methods: {
+    // Returns the edit form's label for a field, or `fallback` when the form doesn't label it
+    metricFieldLabel(field, fallback) {
+      const key = METRIC_FIELD_LABEL_KEYS[field];
+
+      return key ? this.t(key, undefined, true) : fallback;
     },
   },
 };
@@ -135,7 +154,7 @@ export default {
                 <label class="text-label">
                   <t k="hpa.metrics.headers.targetName" />:
                 </label>
-                <span>{{ metric.targetName }}</span>
+                <span :data-testid="`metric-target-name-${metric.subRowContent.resourceName}`">{{ metric.targetName }}</span>
               </div>
               <div class="mb-5">
                 <label class="text-label">
@@ -180,13 +199,13 @@ export default {
                 <div
                   v-for="(current, currentIndex) in metric.subRowContent
                     .currentMetrics"
-                  :key="`${currentIndex}${current.targetName}`"
+                  :key="`${currentIndex}${current.field}`"
                 >
                   <div class="mb-5">
                     <label class="text-label">
                       {{ current.targetName }}:
                     </label>
-                    <span :data-testid="`current-metrics-${current.targetName}-${metric.subRowContent.resourceName}`">{{ current.targetValue }}</span>
+                    <span :data-testid="`current-metrics-${current.field}-${metric.subRowContent.resourceName}`">{{ current.targetValue }}</span>
                   </div>
                 </div>
               </div>
