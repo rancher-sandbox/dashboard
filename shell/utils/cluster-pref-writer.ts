@@ -69,6 +69,9 @@ export const setPinned = (ids: string[], pinned: boolean): Mutation => ({
 });
 
 // Declared locally so this writer stays free of component/composable imports.
+// Callers pass the store's `i18n/t` getter, or a function that calls it. The growl renders its title as
+// text, but `useI18n`'s `t` and the i18n plugin's `t` both HTML-escape, so an apostrophe would show as
+// `&#39;`. And this writer calls `t` unbound, which makes the plugin's `t` throw.
 type Translate = (key: string, args?: unknown, raw?: boolean) => string;
 // The store rather than a bare `dispatch`, so the lookup stays inside the failure branch — callers mount
 // without a store in their tests.

@@ -2410,6 +2410,37 @@ describe('topLevelMenu', () => {
       wrapper.unmount();
     });
 
+    it('reports a failed write in a growl, without HTML-escaping its text', async() => {
+      const base = generateStore(pinnedClusters);
+      const message = 'Couldn\'t save your pinned clusters';
+      const dispatch = jest.fn((action: string, args: any) => (
+        action === 'prefs/applyPrefsOptimistic' ? Promise.resolve({ type: 'error', status: 500 }) : base.dispatch(action, args)
+      ));
+      const store = {
+        ...base,
+        getters: { ...base.getters, 'i18n/t': (key: string) => (key === 'nav.pinClusterError' ? message : undefined) },
+        dispatch,
+      };
+      const wrapper: any = mount(TopLevelMenu, {
+        global: {
+          mocks: { $route: {}, $store: store },
+          stubs: ['BrandImage', 'router-link'],
+        },
+      });
+
+      await waitForIt();
+      await wrapper.vm.onShelfReorder('a', 1, ['a', 'b', 'c']);
+
+      expect(dispatch).toHaveBeenCalledWith('growl/fromError', {
+        title: message,
+        err:   {
+          type: 'error', status: 500, message
+        },
+      });
+
+      wrapper.unmount();
+    });
+
     describe('the drag cursor', () => {
       const dragging = () => !!document.body.querySelector('.shelf-drag-cursor');
 

@@ -39,7 +39,7 @@ async function toggle() {
   // and the growl, so this surface and the switcher flyout cannot drift apart on it.
   const write = wasPinned ? props.cluster.unpin() : props.cluster.pin();
 
-  reportPinWriteFailure(store, t, write);
+  reportPinWriteFailure(store, (key) => store.getters['i18n/t'](key), write);
 
   // Unpinning takes this control off the surface with it, so the surface has to be told before that
   // happens — it owns where focus lands next and what gets announced.

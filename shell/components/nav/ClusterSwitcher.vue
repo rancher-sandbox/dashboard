@@ -657,7 +657,7 @@ const togglePin = (cluster?: TopLevelMenuCluster | null) => {
     }
   }, PIN_ANNOUNCEMENT_TIMEOUT_MS);
 
-  reportPinWriteFailure(store, t, cluster.pinned ? cluster.unpin() : cluster.pin());
+  reportPinWriteFailure(store, (key) => store.getters['i18n/t'](key), cluster.pinned ? cluster.unpin() : cluster.pin());
 };
 
 const onKeydown = (e: KeyboardEvent) => {

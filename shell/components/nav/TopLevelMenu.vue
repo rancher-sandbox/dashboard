@@ -988,7 +988,7 @@ export default {
         [movePinned(id, index, onShelf)]
       );
 
-      return reportPinWriteFailure(this.$store, this.t, write);
+      return reportPinWriteFailure(this.$store, (key) => this.$store.getters['i18n/t'](key), write);
     },
 
     async toggle() {
