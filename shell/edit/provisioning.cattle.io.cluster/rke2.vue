@@ -441,7 +441,9 @@ export default {
           axios:      this.$store.$axios,
           $extension: this.$store.app.$extension,
           t:          (...args) => this.t.apply(this, args),
-          isCreate:   this.isCreate
+          isCreate:   this.isCreate,
+          isEdit:     this.isEdit,
+          isView:     this.isView
         });
       }
 

@@ -821,6 +821,36 @@ describe('component: rke2', () => {
       expect(canEditAsYaml).toBe(true);
     });
   });
+
+  describe('computed: extensionProvider', () => {
+    it.each([
+      ['edit', {
+        isCreate: false, isEdit: true, isView: false
+      }],
+      ['view', {
+        isCreate: false, isEdit: false, isView: true
+      }],
+    ])('should pass the provisioner extension the flags for %s mode', (_, flags) => {
+      let context: any;
+      const vm = {
+        ...flags,
+        provider:   'custom-provider',
+        $store:     { getters: {}, app: {} },
+        $extension: {
+          getDynamic: () => class {
+            constructor(ctx: any) {
+              context = ctx;
+            }
+          }
+        },
+      } as any;
+
+      rke2.computed!.extensionProvider.call(vm);
+
+      expect(context).toStrictEqual(expect.objectContaining(flags));
+    });
+  });
+
   describe('computed: validationPassed (extension provisioning section)', () => {
     const baseVm = {
       hasMachinePools:            false,

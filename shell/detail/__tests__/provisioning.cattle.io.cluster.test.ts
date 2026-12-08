@@ -1,5 +1,6 @@
 import { h } from 'vue';
-import { shallowMount } from '@vue/test-utils';
+import { shallowMount, config } from '@vue/test-utils';
+import i18n from '@shell/plugins/i18n';
 import ProvisioningCattleIoCluster from '@shell/detail/provisioning.cattle.io.cluster.vue';
 import * as TitleBarComposables from '@shell/components/Resource/Detail/TitleBar/composables';
 import * as MetadataComposables from '@shell/components/Resource/Detail/Metadata/composables';
@@ -649,6 +650,71 @@ describe('view: provisioning.cattle.io.cluster', () => {
       const copyCodes = wrapper.findAllComponents({ name: 'CopyCode' }).map((c) => c.text());
 
       expect(copyCodes.slice(0, 2)).toStrictEqual([populatedToken.command, populatedToken.insecureCommand]);
+    });
+  });
+
+  describe('fetch: provisioner extension', () => {
+    it('should pass the extension the view flags and a t and $t that work when called on their own', async() => {
+      let context: any;
+      const store = {
+        ...mockStore,
+        dispatch: jest.fn().mockResolvedValue([]),
+        app:      { $extension: {} },
+        getters:  {
+          ...mockStore.getters,
+          'i18n/t':               (key: string) => (key === 'some.key' ? 'Some Text' : undefined),
+          'rancher/canList':      () => false,
+          'management/schemaFor': () => ({ fetchResourceFields: jest.fn() }),
+        },
+      };
+      const value = {
+        mgmtClusterId:      'c-m-abc123',
+        waitForProvisioner: jest.fn(),
+        machineProvider:    'custom-provider',
+        metadata:           { name: 'my-cluster' },
+        machines:           [],
+        spec:               {},
+      };
+      const $extension = {
+        getDynamic: () => class {
+          constructor(ctx: any) {
+            context = ctx;
+          }
+        }
+      };
+      const { mocks: globalMocks, directives } = config.global;
+      const mockT = globalMocks.t;
+      const mockDirective = directives.t;
+
+      // The global mock `t` would shadow the plugin's `t`, and the extension calls the plugin's `t` in the app.
+      // The plugin also registers a `t` directive, and Vue warns when the mock directive replaces it.
+      delete globalMocks.t;
+      delete directives.t;
+
+      try {
+        const wrapper = shallowMount(ProvisioningCattleIoCluster, {
+          props:  { value },
+          global: {
+            plugins: [i18n],
+            mocks:   {
+              ...mocks, $store: store, $extension
+            },
+          },
+        });
+
+        await (ProvisioningCattleIoCluster as any).fetch.call(wrapper.vm.$.proxy);
+      } finally {
+        globalMocks.t = mockT;
+        directives.t = mockDirective;
+      }
+
+      const { t, $t } = context;
+
+      expect(t('some.key')).toStrictEqual('Some Text');
+      expect($t('some.key')).toStrictEqual('Some Text');
+      expect(context).toMatchObject({
+        isCreate: false, isEdit: false, isView: true
+      });
     });
   });
 });

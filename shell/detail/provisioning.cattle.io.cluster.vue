@@ -151,7 +151,11 @@ export default {
         getters:    this.$store.getters,
         axios:      this.$store.$axios,
         $extension: this.$store.app.$extension,
-        $t:         this.t
+        t:          (...args) => this.t.apply(this, args),
+        $t:         (...args) => this.t.apply(this, args),
+        isCreate:   false,
+        isEdit:     false,
+        isView:     true
       });
 
       this.extDetailTabs = {
