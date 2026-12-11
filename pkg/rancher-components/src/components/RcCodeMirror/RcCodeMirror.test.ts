@@ -941,12 +941,14 @@ describe('component: RcCodeMirror', () => {
         language:   'yaml',
         modelValue: 'enabled: true\nowner: "platform"\n# a comment'
       });
+      finishParsing();
 
       expect(wrapper.find(selector).text()).toStrictEqual(expected);
     });
 
     it('should not highlight a YAML key or quoted boolean as a boolean value', () => {
       mountEditor({ language: 'yaml', modelValue: 'true: "false"' });
+      finishParsing();
 
       expect(wrapper.find('.cm-rancher-keyword').exists()).toStrictEqual(false);
     });
@@ -964,6 +966,7 @@ describe('component: RcCodeMirror', () => {
       ['booleans', '.cm-rancher-keyword', 'true']
     ])('should highlight JSON %s', (_token, selector, expected) => {
       mountEditor({ language: 'json', modelValue: '{"enabled": true, "replicas": 3}' });
+      finishParsing();
 
       expect(wrapper.find(selector).text()).toStrictEqual(expected);
     });
@@ -975,6 +978,7 @@ describe('component: RcCodeMirror', () => {
       ['comments', '.cm-rancher-comment', '// a comment']
     ])('should highlight JavaScript %s', (_token, selector, expected) => {
       mountEditor({ language: 'javascript', modelValue: 'object.name == "nginx" && true // a comment' });
+      finishParsing();
 
       expect(wrapper.find(selector).text()).toStrictEqual(expected);
     });
@@ -989,6 +993,7 @@ describe('component: RcCodeMirror', () => {
       mountEditor({ language: 'json', modelValue: 'enabled: true' });
 
       await wrapper.setProps({ language: 'yaml' });
+      finishParsing();
 
       expect(wrapper.find('.cm-rancher-keyword').text()).toStrictEqual('true');
     });
@@ -1007,6 +1012,7 @@ describe('component: RcCodeMirror', () => {
       mountEditor({
         variant: 'input', language: 'yaml', modelValue: 'name: "nginx"\n# a comment'
       });
+      finishParsing();
 
       expect(wrapper.find('.cm-rancher-key').text()).toStrictEqual('name');
       expect(wrapper.find('.cm-rancher-comment').text()).toStrictEqual('# a comment');
@@ -1028,6 +1034,7 @@ describe('component: RcCodeMirror', () => {
       });
 
       await wrapper.setProps({ variant: 'editor' });
+      finishParsing();
 
       expect(wrapper.find('.cm-rancher-key').text()).toStrictEqual('name');
     });
@@ -1142,6 +1149,7 @@ describe('component: RcCodeMirror', () => {
 
     it('should show down and right triangle markers for expanded and collapsed lines', () => {
       mountEditor({ language: 'yaml', modelValue: 'metadata:\n  name: test\nkind: Pod' });
+      finishParsing();
       const view = getView(wrapper);
       const open = wrapper.get('.cm-foldGutter .rc-cm-fold-marker[title="Fold line"]');
 
@@ -1167,6 +1175,7 @@ describe('component: RcCodeMirror', () => {
           'Unfold line': 'Zeile ausklappen'
         })]
       });
+      finishParsing();
       const view = getView(wrapper);
 
       const open = wrapper.findAll('.cm-foldGutter .rc-cm-fold-marker[title="Zeile einklappen"]')
@@ -1187,6 +1196,7 @@ describe('component: RcCodeMirror', () => {
 
     it('should fold when the gutter cell around a marker is clicked', () => {
       mountEditor({ language: 'yaml', modelValue: 'metadata:\n  name: test\nkind: Pod' });
+      finishParsing();
       const view = getView(wrapper);
       const marker = wrapper.get('.cm-foldGutter .rc-cm-fold-marker[title="Fold line"]');
 
@@ -1197,6 +1207,7 @@ describe('component: RcCodeMirror', () => {
 
     it('should show the design marker on folded content and unfold when clicked', () => {
       mountEditor({ language: 'yaml', modelValue: 'metadata:\n  name: test\nkind: Pod' });
+      finishParsing();
       const view = getView(wrapper);
       const range = foldable(view.state, 0, view.state.doc.line(1).to);
 
@@ -1814,6 +1825,7 @@ describe('component: RcCodeMirror', () => {
       mountEditor({
         keymap: 'vim', language: 'yaml', modelValue: doc
       });
+      finishParsing();
       const view = getView(wrapper);
 
       view.focus();
