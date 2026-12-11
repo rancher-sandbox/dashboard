@@ -29,9 +29,12 @@ const actualForceParsing = jest.requireActual<typeof import('@codemirror/languag
 function createState(doc: string, extensions: Extension[]): EditorState {
   const state = EditorState.create({ doc, extensions });
 
+  // A state keeps the tree from its first parse, which CodeMirror stops after
+  // 20 ms. ensureSyntaxTree finishes the parse, but only a new state holds the
+  // whole tree.
   ensureSyntaxTree(state, state.doc.length, 5000);
 
-  return state;
+  return state.update({}).state;
 }
 
 function foldableAt(state: EditorState, lineNumber: number) {
@@ -47,11 +50,7 @@ function bracketServiceAt(state: EditorState, lineNumber: number) {
 }
 
 function createView(doc: string, extensions: Extension[]): EditorView {
-  const view = new EditorView({ state: createState(doc, [codeFolding(), ...extensions]) });
-
-  ensureSyntaxTree(view.state, view.state.doc.length, 5000);
-
-  return view;
+  return new EditorView({ state: createState(doc, [codeFolding(), ...extensions]) });
 }
 
 function folded(view: EditorView): { from: number; to: number }[] {
