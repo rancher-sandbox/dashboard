@@ -40,7 +40,8 @@ const yamlBooleanHighlight = ViewPlugin.fromClass(class {
   }
 
   update(update: ViewUpdate) {
-    if (update.docChanged || update.viewportChanged || update.startState.facet(language) !== update.state.facet(language)) {
+    if (update.docChanged || update.viewportChanged || syntaxTree(update.startState) !== syntaxTree(update.state) ||
+      update.startState.facet(language) !== update.state.facet(language)) {
       this.decorations = yamlBooleans(update.view);
     }
   }

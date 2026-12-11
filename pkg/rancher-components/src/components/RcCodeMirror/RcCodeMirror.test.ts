@@ -1,7 +1,9 @@
 import { shallowMount, VueWrapper } from '@vue/test-utils';
 import { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { foldable, foldedRanges, foldEffect, indentUnit } from '@codemirror/language';
+import {
+  foldable, foldedRanges, foldEffect, forceParsing, indentUnit
+} from '@codemirror/language';
 import { diagnosticCount, forceLinting, type LintSource } from '@codemirror/lint';
 import { closeSearchPanel, openSearchPanel } from '@codemirror/search';
 import { foldByLineMatch, foldMatchingLines } from './extensions/fold';
@@ -33,6 +35,15 @@ describe('component: RcCodeMirror', () => {
     }) as Wrapper;
 
     return wrapper;
+  }
+
+  // When an editor or its language is new, CodeMirror parses for at most
+  // 20 ms and finishes the tree in the background. So on a busy machine, a
+  // spec can assert on a partial tree.
+  function finishParsing(): void {
+    const view = getView(wrapper);
+
+    forceParsing(view, view.state.doc.length, 5000);
   }
 
   afterEach(() => {
@@ -938,6 +949,14 @@ describe('component: RcCodeMirror', () => {
       mountEditor({ language: 'yaml', modelValue: 'true: "false"' });
 
       expect(wrapper.find('.cm-rancher-keyword').exists()).toStrictEqual(false);
+    });
+
+    it('should highlight a YAML boolean once the parse reaches it', () => {
+      // CodeMirror's first parse stops after 3,000 characters, short of the second line.
+      mountEditor({ language: 'yaml', modelValue: `long: ${ 'x'.repeat(3000) }\nflag: true` });
+      finishParsing();
+
+      expect(wrapper.find('.cm-rancher-keyword').text()).toStrictEqual('true');
     });
 
     it.each([
